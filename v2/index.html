@@ -989,23 +989,152 @@
       @media (min-width: 1400px) { .hourly-list { grid-template-columns: 1fr 1fr 1fr; } }
       .hour-row { padding: 9px 2px; border-top: 1px solid var(--border-soft); min-width: 0; }
       .hour-row:first-child { border-top: none; }
-      .hour-row .h-line1 { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; min-width: 0; }
-      .hour-row .h-time { font-size: 16.5px; font-weight: 700; width: 52px; flex: none; }
-      .hour-row .h-main { font-size: 14.5px; font-weight: 700; }
-      .hour-row .h-swell { font-size: 13.5px; color: var(--ink-2); }
-      .hour-row .h-wind { font-size: 14.5px; font-weight: 700; white-space: nowrap; }
-      @media (max-width: 599px) { .hour-row .h-line1 { gap: 8px 10px; } }
+      .hour-row.is-now,
+      .hour-row:has(.now-tag) {
+        position: relative;
+        background: var(--gold-tint);
+        border-radius: var(--radius-s);
+        margin-left: -8px;
+        margin-right: -6px;
+        padding-left: 10px;
+        padding-right: 8px;
+        border-top-color: transparent;
+      }
+      .hour-row.is-now::before,
+      .hour-row:has(.now-tag)::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 6px;
+        bottom: 6px;
+        width: 3px;
+        border-radius: 2px;
+        background: var(--gold);
+      }
+      .hour-row .h-line1 { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; min-width: 0; }
+      .hour-row .h-time { font-size: 16.5px; font-weight: 700; width: 52px; flex: none; white-space: nowrap; }
+      .hour-row.is-now .h-time,
+      .hour-row:has(.now-tag) .h-time {
+        width: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .hour-row .h-main { font-size: 14.5px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .hour-row .h-swell { font-size: 13.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+      .hour-row .h-wind { font-size: 14.5px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .hour-row .h-unit {
+        font-family: var(--font-sans);
+        font-size: 0.8em;
+        font-weight: 500;
+        color: var(--dim);
+        margin-left: 1px;
+      }
+      @media (max-width: 599px) { .hour-row .h-line1 { gap: 4px 8px; } }
+      @media (max-width: 420px) {
+        .hour-row .h-line1 { gap: 4px 7px; }
+        .hour-row .h-time { font-size: 15px; width: 46px; }
+        .hour-row.is-now .h-time,
+        .hour-row:has(.now-tag) .h-time { width: auto; gap: 4px; }
+        .hour-row .h-main { font-size: 13.5px; }
+        .hour-row .h-swell { font-size: 12.5px; }
+      }
+      @media (max-width: 385px) {
+        .hour-row .h-line1 { gap: 4px 5px; }
+        .hour-row .h-time { font-size: 14px; width: 42px; }
+        .hour-row.is-now .h-time,
+        .hour-row:has(.now-tag) .h-time { width: auto; gap: 3px; }
+        .hour-row .h-main { font-size: 13px; }
+        .hour-row .h-swell { font-size: 12px; letter-spacing: -0.02em; }
+      }
       /* 2行目＝風（全行固定。1行目の flex から独立させ、折り返し位置の
          バラつきを無くした。字下げは3行目と揃える） */
       .hour-row .h-line2 { margin-top: 2px; padding-left: 64px; }
       @media (max-width: 599px) { .hour-row .h-line2 { padding-left: 0; } }
       /* 3行目＝水温・気圧・降水（旧 h-line2） */
       .hour-row .h-line3 { font-size: 12.5px; color: var(--dim); margin-top: 2px; padding-left: 64px; line-height: 1.6; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+      .hour-row .h-line3 .h-unit { font-size: 0.92em; color: inherit; }
       @media (max-width: 599px) { .hour-row .h-line3 { padding-left: 0; } }
-      .hour-row .now-tag { font-size: 10.5px; font-weight: 900; color: var(--gold-ink); letter-spacing: 0.06em; }
+      .hour-row .now-tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 1px 5px;
+        border-radius: 999px;
+        border: 1px solid var(--gold);
+        background: var(--surface);
+        font-family: var(--font-sans);
+        font-size: 9.5px;
+        font-weight: 700;
+        line-height: 1.35;
+        color: var(--gold-ink);
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+        flex: none;
+      }
+      @media (max-width: 420px) {
+        .hour-row .now-tag { font-size: 9px; padding: 0.5px 4px; }
+      }
+      @media (max-width: 385px) {
+        .hour-row .now-tag { font-size: 8.5px; padding: 0 3.5px; letter-spacing: 0.02em; }
+      }
       .cond-note { font-size: 12.5px; color: var(--dim); line-height: 1.75; margin-top: 12px; overflow-wrap: break-word; }
       .cond-note p { margin: 0 0 6px; }
       .cond-note p:last-child { margin-bottom: 0; }
+      .color-legend {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border-soft);
+        line-height: 1.5;
+      }
+      .color-legend .cl-title {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--ink-2);
+        letter-spacing: 0.04em;
+        margin-bottom: 5px;
+      }
+      .color-legend .cl-list {
+        margin: 0;
+        display: grid;
+        gap: 3px;
+        font-size: 12px;
+        color: var(--dim);
+        font-variant-numeric: tabular-nums;
+      }
+      .color-legend .cl-row {
+        display: grid;
+        grid-template-columns: 3.4em minmax(0, 1fr);
+        gap: 8px;
+        align-items: baseline;
+      }
+      .color-legend .cl-row dt {
+        font-weight: 700;
+        color: var(--ink-2);
+        white-space: nowrap;
+      }
+      .color-legend .cl-row dd {
+        margin: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 10px;
+        min-width: 0;
+      }
+      .color-legend .cl-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        max-width: 100%;
+      }
+      .color-legend .cl-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex: none;
+        display: inline-block;
+      }
+      .color-legend .cl-dot.is-ok { background: var(--cond-ok); }
+      .color-legend .cl-dot.is-mid { background: var(--prob-mid); }
+      .color-legend .cl-dot.is-high { background: var(--prob-high); }
 
       /* ============ desktop reading ============ */
       @media (min-width: 900px) {
@@ -1319,8 +1448,44 @@ section.panel[aria-label="海況パネル"] { margin-top: 10px; }
           <div class="hourly-list" id="hourlyList">
             <p class="note"><span class="load-dot" aria-hidden="true"></span>海況を取得しています…</p>
           </div>
-          <div class="cond-note">
-            <p>数値の色の基準：波高は1.2〜1.5mがオレンジ、1.5mを超えると赤。風は5〜6m/sがオレンジ、6m/sを超えると赤ですが、東〜南のオフショアのときは5m/s以上で緑になります。降水量は0を超えて1.5mmまでがオレンジ、超えると赤。水温は16〜23℃台が緑、24℃台〜26℃台がオレンジ、27℃以上が赤です。うねりと気圧には基準がないため色を付けません。</p>
+          <div class="cond-note color-legend" aria-label="数値の色の基準">
+            <div class="cl-title">数値の色の基準</div>
+            <dl class="cl-list">
+              <div class="cl-row">
+                <dt>波高</dt>
+                <dd>
+                  <span class="cl-item"><span class="cl-dot is-mid" role="img" aria-label="オレンジ"></span>1.2〜1.5m</span>
+                  <span class="cl-item"><span class="cl-dot is-high" role="img" aria-label="赤"></span>1.5m超</span>
+                </dd>
+              </div>
+              <div class="cl-row">
+                <dt>風</dt>
+                <dd>
+                  <span class="cl-item"><span class="cl-dot is-mid" role="img" aria-label="オレンジ"></span>5〜6m/s</span>
+                  <span class="cl-item"><span class="cl-dot is-high" role="img" aria-label="赤"></span>6m/s超</span>
+                  <span class="cl-item"><span class="cl-dot is-ok" role="img" aria-label="緑"></span>5m/s以上（東〜南のオフショア）</span>
+                </dd>
+              </div>
+              <div class="cl-row">
+                <dt>降水</dt>
+                <dd>
+                  <span class="cl-item"><span class="cl-dot is-mid" role="img" aria-label="オレンジ"></span>0を超え1.5mmまで</span>
+                  <span class="cl-item"><span class="cl-dot is-high" role="img" aria-label="赤"></span>1.5mm超</span>
+                </dd>
+              </div>
+              <div class="cl-row">
+                <dt>水温</dt>
+                <dd>
+                  <span class="cl-item"><span class="cl-dot is-ok" role="img" aria-label="緑"></span>16〜23℃台</span>
+                  <span class="cl-item"><span class="cl-dot is-mid" role="img" aria-label="オレンジ"></span>24℃台〜26℃台</span>
+                  <span class="cl-item"><span class="cl-dot is-high" role="img" aria-label="赤"></span>27℃以上</span>
+                </dd>
+              </div>
+              <div class="cl-row">
+                <dt>その他</dt>
+                <dd>うねり・気圧は基準がないため色を付けません</dd>
+              </div>
+            </dl>
           </div>
         </section>
       </div>
@@ -2334,6 +2499,100 @@ section.panel[aria-label="海況パネル"] { margin-top: 10px; }
     };
   }
 
+  var hourlyUiBusy = false;
+  var hourlyUiObs = null;
+
+  function wrapHourlyUnits(root, includeSec) {
+    if (!root) return;
+    var re = includeSec
+      ? /(\d+(?:\.\d+)?|—)(m\/s|hPa|mm|℃|秒|m|%)|^(m\/s|hPa|mm|℃|秒|m|%)(?=$|[\s・\u3000（(])/g
+      : /(\d+(?:\.\d+)?)(m\/s|hPa|mm|℃|m|%)|^(m\/s|hPa|mm|℃|m|%)(?=$|[\s・\u3000（(])/g;
+    var nodes = [];
+    for (var i = 0; i < root.childNodes.length; i++) {
+      nodes.push(root.childNodes[i]);
+    }
+    for (var j = 0; j < nodes.length; j++) {
+      var node = nodes[j];
+      if (node.nodeType === 1) {
+        var cls = node.className || "";
+        if (cls.indexOf("h-unit") !== -1 || cls.indexOf("wind-note") !== -1 || cls.indexOf("now-tag") !== -1) {
+          continue;
+        }
+        wrapHourlyUnits(node, includeSec);
+        continue;
+      }
+      if (node.nodeType !== 3) continue;
+      var text = node.nodeValue;
+      if (!text) continue;
+      re.lastIndex = 0;
+      if (!re.test(text)) continue;
+      re.lastIndex = 0;
+      var frag = document.createDocumentFragment();
+      var last = 0;
+      var m;
+      while ((m = re.exec(text)) !== null) {
+        var idx = m.index;
+        if (m[1] != null) {
+          frag.appendChild(document.createTextNode(text.slice(last, idx) + m[1]));
+          var u1 = document.createElement("span");
+          u1.className = "h-unit";
+          u1.textContent = m[2] === "秒" ? "s" : m[2];
+          frag.appendChild(u1);
+        } else {
+          var prev = node.previousSibling;
+          var prevHasNum = prev && prev.nodeType === 1 && /\d/.test(prev.textContent || "");
+          if (!prevHasNum) {
+            frag.appendChild(document.createTextNode(text.slice(last, idx) + m[0]));
+          } else {
+            if (idx > last) frag.appendChild(document.createTextNode(text.slice(last, idx)));
+            var u2 = document.createElement("span");
+            u2.className = "h-unit";
+            u2.textContent = m[3] === "秒" ? "s" : m[3];
+            frag.appendChild(u2);
+          }
+        }
+        last = idx + m[0].length;
+      }
+      if (last < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+      }
+      node.parentNode.replaceChild(frag, node);
+    }
+  }
+
+  function polishHourlyList() {
+    if (hourlyUiBusy) return;
+    var list = byId("hourlyList");
+    if (!list) return;
+    hourlyUiBusy = true;
+    try {
+      var rows = list.querySelectorAll(".hour-row");
+      for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        if (row.getAttribute("data-hourly-polished") === "1") continue;
+        row.setAttribute("data-hourly-polished", "1");
+        var nowTag = row.querySelector(".now-tag");
+        if (nowTag) {
+          row.classList.add("is-now");
+          var timeEl = row.querySelector(".h-time");
+          if (timeEl) {
+            for (var c = 0; c < timeEl.childNodes.length; c++) {
+              var cn = timeEl.childNodes[c];
+              if (cn.nodeType === 3) cn.nodeValue = cn.nodeValue.trim();
+            }
+          }
+        }
+        wrapHourlyUnits(row.querySelector(".h-main"), false);
+        wrapHourlyUnits(row.querySelector(".h-swell"), true);
+        wrapHourlyUnits(row.querySelector(".h-wind"), false);
+        wrapHourlyUnits(row.querySelector(".h-line3"), false);
+      }
+    } finally {
+      if (hourlyUiObs) hourlyUiObs.takeRecords();
+      hourlyUiBusy = false;
+    }
+  }
+
   if (origRenderHourly) {
     window.renderHourly = function() {
       if (isInitialLoading && !state.data && !state.loadError) {
@@ -2348,6 +2607,7 @@ section.panel[aria-label="海況パネル"] { margin-top: 10px; }
       }
       try {
         origRenderHourly.apply(this, arguments);
+        polishHourlyList();
       } catch (e) {
         var hErr = byId("hourlyList");
         if (hErr) hErr.innerHTML = '<p class="note">1時間ごとの推移を表示できませんでした。' + makeRetryBtnHtml() + '</p>';
@@ -2410,6 +2670,7 @@ section.panel[aria-label="海況パネル"] { margin-top: 10px; }
         } catch (e) {
           applyErrorFallback("海況データの表示中にエラーが発生しました。再試行してください。");
         }
+        polishHourlyList();
         runTideUiPolish();
         sanitizeDom();
       } else {
@@ -2430,6 +2691,9 @@ section.panel[aria-label="海況パネル"] { margin-top: 10px; }
       var obsEl = byId(obsIds[oi]);
       if (obsEl) tideUiObs.observe(obsEl, { childList: true, subtree: true, characterData: true });
     }
+    hourlyUiObs = new MutationObserver(polishHourlyList);
+    var hourlyEl = byId("hourlyList");
+    if (hourlyEl) hourlyUiObs.observe(hourlyEl, { childList: true, subtree: true });
   }
 
   // Initial loading setup before LOADER.load() settles
@@ -2442,6 +2706,7 @@ section.panel[aria-label="海況パネル"] { margin-top: 10px; }
     if (state.data) {
       enhanceCondStatus();
       polishSeaConditions();
+      polishHourlyList();
       runTideUiPolish();
     }
   }
