@@ -104,8 +104,12 @@
     border-top: 1px solid var(--border);
     background: var(--surface);
     padding: 10px 16px;
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    display: flex; flex-direction: column; gap: 8px;
   }
+  .ctrl-actions {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .ctrl-actions .reload-btn { margin-left: auto; }
   .cbtn {
     border: 1px solid var(--border); background: var(--surface);
     color: var(--ink); border-radius: var(--radius-s);
@@ -114,17 +118,28 @@
   }
   .cbtn:hover { border-color: var(--line); }
   .cbtn.primary { background: var(--line-deep); border-color: var(--line-deep); color: #fff; min-width: 56px; }
-  .slider-wrap { display: flex; align-items: center; gap: 8px; flex: 1 1 220px; min-width: 200px; }
-  .slider-wrap .reg { white-space: nowrap; }
-  input[type="range"] { flex: 1; accent-color: var(--line); height: 28px; }
-  .opacity-wrap { display: flex; align-items: center; gap: 8px; flex: 0 1 190px; min-width: 150px; }
-  .opacity-wrap .reg { white-space: nowrap; }
+  .ctrl-sliders {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 6px 10px;
+  }
+  .slider-label {
+    display: inline-flex; align-items: baseline; gap: 6px;
+    white-space: nowrap; cursor: pointer;
+  }
+  .slider-label .jp {
+    font-size: 13px; font-weight: 700; color: var(--ink);
+  }
+  .slider-label .reg { white-space: nowrap; }
+  input[type="range"] { width: 100%; margin: 0; accent-color: var(--line); height: 28px; }
 
   .legend {
     display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap;
     padding: 9px 16px 2px; font-size: 15px; font-weight: 500; line-height: 1.5; color: var(--ink-2);
   }
   .legend .sw { display: inline-block; width: 28px; height: 17px; border: 1px solid rgba(16,34,45,0.35); border-radius: 2px; vertical-align: -3px; margin-right: 5px; }
+  .legend .sw.sw-pale { border-color: rgba(16,34,45,0.58); }
   .legend .unit { color: var(--dim); margin-right: 2px; font-weight: 700; }
 
   footer {
@@ -176,7 +191,7 @@
 
 <div class="legend" aria-label="雨の強さの目安">
   <span class="unit">雨の強さ mm/h（目安）</span>
-  <span><span class="sw" style="background:#e8f1ff"></span>0–1</span>
+  <span><span class="sw sw-pale" style="background:#e8f1ff"></span>0–1</span>
   <span><span class="sw" style="background:#9fd3ff"></span>1–5</span>
   <span><span class="sw" style="background:#2f9bff"></span>5–10</span>
   <span><span class="sw" style="background:#00c853"></span>10–20</span>
@@ -187,18 +202,18 @@
 </div>
 
 <div class="controls">
-  <button class="cbtn" id="prevBtn" aria-label="前の時刻">◀</button>
-  <button class="cbtn primary" id="playBtn" aria-label="再生・停止">▶</button>
-  <button class="cbtn" id="nextBtn" aria-label="次の時刻">▶︎|</button>
-  <div class="slider-wrap">
-    <span class="reg">TIME</span>
-    <input type="range" id="timeSlider" min="0" max="0" step="1" value="0" aria-label="時刻">
+  <div class="ctrl-actions">
+    <button class="cbtn" id="prevBtn" type="button" aria-label="前の時刻">◀</button>
+    <button class="cbtn primary" id="playBtn" type="button" aria-label="再生・停止">▶</button>
+    <button class="cbtn" id="nextBtn" type="button" aria-label="次の時刻">▶︎|</button>
+    <button class="cbtn reload-btn" id="reloadBtn" type="button" aria-label="最新に更新">更新</button>
   </div>
-  <div class="opacity-wrap">
-    <span class="reg">RADAR</span>
+  <div class="ctrl-sliders">
+    <label class="slider-label" for="timeSlider"><span class="jp">時刻</span><span class="reg">TIME</span></label>
+    <input type="range" id="timeSlider" min="0" max="0" step="1" value="0" aria-label="時刻">
+    <label class="slider-label" for="opacitySlider"><span class="jp">濃さ</span><span class="reg">RADAR</span></label>
     <input type="range" id="opacitySlider" min="20" max="100" step="5" value="80" aria-label="レーダーの濃さ">
   </div>
-  <button class="cbtn" id="reloadBtn" aria-label="最新に更新">更新</button>
 </div>
 
 <footer>
