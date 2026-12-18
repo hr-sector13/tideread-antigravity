@@ -424,6 +424,12 @@
         .spot-btn .s-tag { font-size: 8px; padding: 1.5px 3.5px; letter-spacing: 0.03em; }
         .spot-btn .s-reg { font-size: 8px; letter-spacing: 0.03em; }
       }
+      .spot-note {
+        margin: 5px 0 0; padding: 0 2px;
+        font-size: 11px; line-height: 1.4; letter-spacing: 0.02em;
+        color: var(--dim);
+      }
+      .spot-note + .radar-btn { margin-top: 8px; }
 
       /* ---- rain radar link (Web版のみ・地点切替の直下) ---- */
       .radar-btn {
@@ -645,10 +651,18 @@
       .datenav-bottom .step-btn:disabled { opacity: 0.35; }
       .datenav-bottom .date-input {
         flex: 1; min-width: 0; width: 100%; max-width: 100%; text-align: center;
-        border-color: var(--border);
-        font-family: var(--font-display); font-size: 17px; font-weight: 600;
-        letter-spacing: 0.04em;
+        min-height: 44px; padding: 6px 10px;
+        border-color: var(--border); background: var(--surface); color: var(--ink-2);
+        font-family: var(--font-num); font-variant-numeric: tabular-nums;
+        font-size: 14.5px; font-weight: 700; letter-spacing: 0.03em;
+        cursor: pointer;
+        transition: background 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
       }
+      .datenav-bottom .date-input::-webkit-date-and-time-value { text-align: center; }
+      .datenav-bottom .date-input::-webkit-calendar-picker-indicator {
+        opacity: 0.68; cursor: pointer; padding: 2px; margin-left: 4px;
+      }
+      .datenav-bottom .date-input:active { background: var(--surface-2); border-color: var(--line); color: var(--ink); }
       .datenav-bottom .today-btn {
         flex: none;
         border: none; border-radius: 0; background: none; color: var(--ink);
@@ -783,9 +797,11 @@
       .tier-tag.t-low { background: var(--prob-low); color: #241a00; }
       .tier-tag.t-minor { background: var(--prob-minor); color: #1d2a31; }
 
-      .cond-status { font-size: 13px; color: var(--ink-2); margin: 0 0 10px; line-height: 1.6; }
+      .cond-status { font-size: 13px; color: var(--ink-2); margin: 0 0 10px; line-height: 1.65; overflow-wrap: break-word; }
       .cond-status:empty { display: none; }
-      .cond-error { font-size: 14px; color: var(--ink); }
+      .cond-error { font-size: 14px; color: var(--ink); line-height: 1.65; overflow-wrap: break-word; }
+      .cond-error p { margin: 0 0 6px; }
+      .cond-error p:last-child { margin-bottom: 0; }
       .retry-btn {
         min-height: 44px; padding: 8px 18px; margin-top: 8px;
         border: 1px solid var(--border); border-radius: var(--radius-s);
@@ -1024,6 +1040,7 @@ section.panel[aria-label="海況パネル"] { margin-top: 10px; }
           <span class="s-line"><span class="s-name">鰺ヶ沢漁港</span><span class="s-tag">海況のみ</span></span><span class="s-reg">STATION F — AJIGASAWA PORT</span>
         </button>
       </div>
+      <p class="spot-note">※「海況のみ」は潮汐グラフ非対応拠点</p>
 <a class="radar-btn hourly-btn" href="#hourlySection"><span class="r-name">1時間ごとの推移</span><span class="r-reg">1H TREND</span><span class="r-arr" aria-hidden="true">↓</span></a>
 <a class="radar-btn" href="./radar/"><span class="r-name">雨雲レーダー</span><span class="r-reg">RAIN RADAR — JMA NOWCAST</span><span class="r-arr" aria-hidden="true">›</span></a>
 <button class="radar-btn install-btn" id="installBtn" type="button" hidden><span class="r-name">アプリとしてインストール</span><span class="r-reg">INSTALL APP</span><span class="r-arr" aria-hidden="true">↓</span></button>
