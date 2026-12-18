@@ -830,14 +830,18 @@
         display: inline-block; margin-left: 6px;
         font-size: 11.5px; font-weight: 500; color: var(--dim);
       }
+      .cond-fetched {
+        display: inline-block; white-space: nowrap;
+      }
       .cond-fetched.is-stale {
-        display: inline-block; padding: 1px 6px; margin: 1px 2px;
+        padding: 1px 6px; margin: 1px 2px;
         border: 1px solid color-mix(in srgb, var(--gold) 52%, transparent);
         border-radius: 3px;
         background: var(--gold-tint); color: var(--gold-ink);
         font-weight: 700; line-height: 1.45;
       }
       .cond-fetched .stale-age { margin-left: 4px; font-size: 11.5px; font-weight: 700; }
+      .sea-nw { display: inline-block; white-space: nowrap; }
       .load-dot {
         display: inline-block; width: 6px; height: 6px; border-radius: 50%;
         background: var(--line); vertical-align: 1px; margin-right: 7px;
@@ -883,9 +887,15 @@
         font-size: 12.5px; color: var(--dim); text-align: center; line-height: 1.6;
       }
       .sea-hero { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-      .gauge-wrap { position: relative; width: 168px; height: 168px; flex: none; margin: 0 auto; }
+      .gauge-wrap { position: relative; width: 168px; height: auto; flex: none; margin: 0 auto; }
       @media (min-width: 700px) { .gauge-wrap { margin: 0; } }
+      .gauge-dial { position: relative; width: 168px; height: 168px; }
       .gauge-wrap svg { display: block; width: 100%; height: 100%; }
+      .gauge-scale {
+        margin-top: 4px; text-align: center;
+        font-size: 10.5px; line-height: 1.25; letter-spacing: 0.04em;
+        color: var(--dim); white-space: nowrap;
+      }
       .gauge-center {
         position: absolute; inset: 0; display: flex; flex-direction: column;
         align-items: center; justify-content: center; text-align: center; pointer-events: none;
@@ -895,7 +905,8 @@
       .gauge-center .g-cap { font-size: 10.5px; color: var(--dim); margin-top: 5px; }
       .swell-box { flex: 1; min-width: 180px; max-width: 100%; overflow-wrap: break-word; }
       .swell-box .sw-main { font-size: clamp(1.4rem, 1.2rem + 1vw, 1.8rem); font-weight: 700; line-height: 1.3; }
-      .swell-box .sw-main .x { color: var(--dim); font-weight: 500; margin: 0 4px; }
+      .swell-box .sw-main small { font-size: 0.6em; color: var(--dim); font-weight: 500; margin-left: 2px; }
+      .swell-box .sw-main .x { color: var(--dim); font-weight: 500; margin: 0 5px; }
       .swell-box .sw-sub { font-size: 14.5px; margin-top: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
       .strength-tag { font-size: 12px; font-weight: 700; color: var(--line-deep); background: var(--surface-2); padding: 4px 9px; border-radius: 3px; }
 
@@ -908,9 +919,24 @@
       .metric .m-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; min-width: 0; }
       .metric .m-label { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
       .metric .m-value { font-size: 21px; font-weight: 700; margin-top: 3px; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
-      .metric .m-value small { font-size: 12px; color: var(--dim); font-weight: 500; margin-left: 3px; }
+      .metric .m-value small { font-size: 12px; color: var(--dim); font-weight: 500; margin-left: 2px; }
       .metric .m-sub { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; overflow-wrap: break-word; }
       .metric .m-details { margin-top: 7px; border-top: 1px solid var(--border-soft); padding-top: 6px; font-size: 12px; color: var(--dim); line-height: 1.55; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+      .metric.metric-tide-ref { grid-column: 1 / -1; padding: 8px 12px 9px; }
+      .metric-tide-ref .m-tide-ref-body {
+        display: flex; flex-wrap: wrap; align-items: baseline;
+        gap: 2px 14px; margin-top: 4px;
+        font-size: 12.5px; color: var(--ink-2); line-height: 1.55;
+        font-variant-numeric: tabular-nums;
+      }
+      .metric-tide-ref .m-tide-ref-item { white-space: nowrap; }
+      .metric-tide-ref .m-tide-ref-note {
+        flex: 1 0 100%; font-size: 11.5px; color: var(--dim);
+        margin-top: 2px; line-height: 1.5;
+      }
+      @media (min-width: 700px) {
+        .metric-tide-ref .m-tide-ref-note { flex: 0 1 auto; margin-top: 0; margin-left: auto; }
+      }
       /* ---- tide card in the sea-conditions grid (§29) ---- */
       .metric .m-tides { margin-top: 4px; }
       .metric .m-tide { display: flex; align-items: center; gap: 7px; padding: 3.5px 0; border-top: 1px solid var(--border-soft); font-variant-numeric: tabular-nums; min-width: 0; }
@@ -1019,7 +1045,7 @@
          - Wind gets a plain-language note: （追い風）/（向かい風）/（横風）. */
       .dir-arrow { display: inline-block; font-size: 0.72em; margin-right: 0.3em; line-height: 1; }
       .sw-sub .dir-arrow { font-size: 0.9em; }
-      .wind-note { font-size: 0.48em; margin-left: 0.35em; opacity: 0.88; white-space: nowrap; }
+      .wind-note { display: inline-block; font-size: 0.48em; margin-left: 0.35em; opacity: 0.88; white-space: nowrap; }
       .h-note { font-size: 11px; margin-left: 0.2em; }
       .morning-brief { font-size: 15px; font-weight: 600; line-height: 1.65; padding: 10px 12px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: var(--radius-s); background: var(--surface-2); }
       .morning-brief .mb-diff { font-weight: 500; opacity: 0.85; }
@@ -1789,6 +1815,10 @@ section.panel[aria-label="海況パネル"] { margin-top: 10px; }
       el.dataset.baseStatusHtml = base;
     }
     var html = base;
+    html = html.replace(
+      /モデル値（Open-Meteo）/,
+      '<span class="sea-nw">モデル値（Open-Meteo）</span>'
+    );
     var isOffline = isOfflineNow();
     if (isOffline) {
       if (html.indexOf(OFFLINE_SUFFIX) === -1) html += OFFLINE_SUFFIX;
@@ -1797,22 +1827,34 @@ section.panel[aria-label="海況パネル"] { margin-top: 10px; }
     }
 
     var isStale = false;
+    var fetchedHandled = false;
     var fetchedAt = state.data.fetchedAt;
     if (fetchedAt != null) {
       var dt = new Date(fetchedAt);
       if (isNaN(dt.getTime())) {
-        html = html.replace(/データ取得時刻\s+[^・<]+/, "データ取得時刻 —");
+        html = html.replace(
+          /データ取得時刻\s+[^・<]+/,
+          '<span class="cond-fetched" title="データ取得時刻">取得 —</span>'
+        );
+        fetchedHandled = true;
       } else {
         var ageMs = Date.now() - dt.getTime();
         if (ageMs >= STALE_MS) {
           isStale = true;
           var ageLabel = formatStaleAge(ageMs);
           html = html.replace(
-            /(データ取得時刻\s+)(\d{1,2}\/\d{1,2}\s+\d{2}:\d{2})/,
-            '<span class="cond-fetched is-stale" title="データ取得時刻が古くなっています">$1<span class="tnum">$2</span><span class="stale-age">（' + escHtml(ageLabel) + '）</span></span>'
+            /データ取得時刻\s+(\d{1,2}\/\d{1,2}\s+\d{2}:\d{2})/,
+            '<span class="cond-fetched is-stale" title="データ取得時刻が古くなっています">取得 <span class="tnum">$1</span><span class="stale-age">（' + escHtml(ageLabel) + '）</span></span>'
           );
+          fetchedHandled = true;
         }
       }
+    }
+    if (!fetchedHandled) {
+      html = html.replace(
+        /データ取得時刻\s+(\d{1,2}\/\d{1,2}\s+\d{2}:\d{2})/,
+        '<span class="cond-fetched" title="データ取得時刻">取得 <span class="tnum">$1</span></span>'
+      );
     }
 
     if (isOffline || isStale) {
@@ -1822,6 +1864,142 @@ section.panel[aria-label="海況パネル"] { margin-top: 10px; }
       html += '<span class="retry-feedback">' + escHtml(retryNote) + '</span>';
     }
     el.innerHTML = html;
+  }
+
+  function polishSeaConditions() {
+    // 1. Wave gauge: move "フルスケール 5m" out of SVG arc/tick collision into a crisp caption below the dial
+    var gw = byId("gaugeWrap");
+    if (gw && !gw.querySelector(".gauge-dial")) {
+      var svg = gw.querySelector("svg");
+      var center = gw.querySelector(".gauge-center");
+      if (svg) {
+        var scaleText = "";
+        var texts = svg.querySelectorAll("text");
+        for (var t = 0; t < texts.length; t++) {
+          var txt = (texts[t].textContent || "").trim();
+          if (txt.indexOf("フルスケール") !== -1) {
+            scaleText = txt;
+            texts[t].remove();
+            break;
+          }
+        }
+        var dial = document.createElement("div");
+        dial.className = "gauge-dial";
+        dial.appendChild(svg);
+        if (center) dial.appendChild(center);
+        gw.appendChild(dial);
+        if (scaleText) {
+          var cap = document.createElement("div");
+          cap.className = "gauge-scale";
+          cap.textContent = scaleText;
+          gw.appendChild(cap);
+        }
+      }
+    }
+
+    // 2. Swell main: unify unit spacing (no space before unit) and s/m small-unit styling without changing digits
+    var sm = byId("swellMain");
+    if (sm && sm.innerHTML.indexOf("×") !== -1) {
+      sm.innerHTML = sm.innerHTML
+        .replace(/(\d+(?:\.\d+)?)\s*m(?=<span class="x">)/, '<span class="sea-nw">$1<small>m</small></span>')
+        .replace(/(\d+(?:\.\d+)?|—)\s*秒/, '<span class="sea-nw">$1<small>s</small></span>');
+    }
+
+    // 3. Swell sub: keep phrase tail intact when wrapping (direction arrow transform stays untouched)
+    var ss = byId("swellSub");
+    if (ss) {
+      var ssSpans = ss.querySelectorAll("span:not(.dir-arrow)");
+      for (var s = 0; s < ssSpans.length; s++) {
+        var st = ssSpans[s].textContent || "";
+        var kIdx = st.indexOf("からの");
+        if (kIdx !== -1 && !ssSpans[s].querySelector(".sea-nw")) {
+          ssSpans[s].innerHTML = escHtml(st.slice(0, kIdx + 3)) +
+            '<span class="sea-nw">' + escHtml(st.slice(kIdx + 3)) + '</span>';
+        }
+      }
+    }
+
+    // 4. Metric cards: prevent awkward wraps, clarify daily precipitation total, unify unit spacing,
+    //    and relocate mean tide / deviation details out of the Sun card into a full-width bottom row
+    var grid = byId("metricGrid");
+    if (!grid) return;
+    var cards = grid.querySelectorAll(".metric:not(.metric-tide-ref)");
+    var tideRefParts = null;
+
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var regEl = card.querySelector(".m-head .reg");
+      var reg = regEl ? (regEl.textContent || "").trim().toLowerCase() : "";
+
+      if (reg === "wind") {
+        var wv = card.querySelector(".m-value");
+        if (wv && !wv.querySelector(".sea-nw")) {
+          var wn = wv.querySelector(".wind-note");
+          if (wn) {
+            var leadHtml = wv.innerHTML.slice(0, wv.innerHTML.indexOf('<span class="wind-note">'));
+            wv.innerHTML = '<span class="sea-nw">' + leadHtml + '</span>' + wn.outerHTML;
+          }
+        }
+      } else if (reg === "precip") {
+        var pSub = card.querySelector(".m-sub");
+        if (pSub) {
+          pSub.innerHTML = (pSub.textContent || "").replace(
+            /降水量\s*([0-9.]+)\s*mm/,
+            '日合計 <span class="tnum">$1mm</span>'
+          );
+        }
+      } else if (reg === "current") {
+        var cSub = card.querySelector(".m-sub");
+        if (cSub && (cSub.textContent || "").indexOf("（モデル値）") !== -1) {
+          cSub.innerHTML = escHtml(cSub.textContent).replace(
+            /（モデル値）/,
+            '<span class="sea-nw">（モデル値）</span>'
+          );
+        }
+      } else if (reg === "sun") {
+        var sv = card.querySelector(".m-value");
+        if (sv && !sv.querySelector(".sea-nw")) {
+          var svText = (sv.textContent || "").trim();
+          var mSun = /^(\d{2}:\d{2})\s*\/\s*(\d{2}:\d{2})$/.exec(svText);
+          if (mSun) {
+            sv.innerHTML = '<span class="sea-nw tnum">' + mSun[1] + '</span> / <span class="sea-nw tnum">' + mSun[2] + '</span>';
+          }
+        }
+        var sunDetails = card.querySelector(".m-details");
+        if (sunDetails && (sunDetails.textContent || "").indexOf("平均潮位") !== -1) {
+          tideRefParts = sunDetails.innerHTML
+            .split(/<br\s*\/?>/i)
+            .map(function(part) { return part.trim(); })
+            .filter(Boolean);
+          sunDetails.remove();
+        }
+      }
+    }
+
+    var existingRef = grid.querySelector(".metric-tide-ref");
+    if (existingRef) existingRef.remove();
+
+    if (tideRefParts && tideRefParts.length) {
+      var refCard = document.createElement("div");
+      refCard.className = "metric metric-tide-ref";
+      var itemsHtml = [];
+      for (var p = 0; p < tideRefParts.length; p++) {
+        var line = tideRefParts[p];
+        if (line.indexOf("実測の季節変動込み") !== -1) {
+          var noteHtml = line.replace(/(（[^）]+）)/g, '<span class="sea-nw">$1</span>');
+          itemsHtml.push('<span class="m-tide-ref-note">' + noteHtml + '</span>');
+        } else {
+          var itemHtml = line
+            .replace(/([+−\-]?\d+(?:\.\d+)?cm)/g, '<span class="tnum">$1</span>')
+            .replace(/(（[^）]+）)/g, '<span class="sea-nw">$1</span>');
+          itemsHtml.push('<span class="m-tide-ref-item">' + itemHtml + '</span>');
+        }
+      }
+      refCard.innerHTML =
+        '<div class="m-head"><span class="m-label">平均潮位・偏差</span><span class="reg">Mean Tide</span></div>' +
+        '<div class="m-tide-ref-body">' + itemsHtml.join("") + '</div>';
+      grid.appendChild(refCard);
+    }
   }
 
   function applyLoadingGuard() {
@@ -1960,6 +2138,7 @@ section.panel[aria-label="海況パネル"] { margin-top: 10px; }
         var cs = byId("condStatus");
         if (cs) cs.dataset.baseStatusHtml = cs.innerHTML;
         enhanceCondStatus();
+        polishSeaConditions();
       } catch (e) {
         applyErrorFallback("海況データの表示中にエラーが発生しました。再試行してください。");
       }
@@ -2048,6 +2227,10 @@ section.panel[aria-label="海況パネル"] { margin-top: 10px; }
     setControlsLocked(true);
   } else {
     document.body.classList.remove("is-loading");
+    if (state.data) {
+      enhanceCondStatus();
+      polishSeaConditions();
+    }
   }
 
   document.addEventListener("click", function(ev) {
