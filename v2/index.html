@@ -555,9 +555,31 @@
       .chart-wrap { position: relative; }
       svg.tide { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: crosshair; border-radius: var(--radius-s); }
       svg.tide:focus-visible { outline: 2px solid var(--line); outline-offset: 2px; }
-      .legend { display: flex; gap: 14px; flex-wrap: wrap; padding: 8px 4px 2px; font-size: 12px; color: var(--dim); align-items: center; }
-      .legend .sw { display: inline-block; width: 18px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
-      .legend .ln { display: inline-block; width: 18px; border-top: 3px solid var(--line); vertical-align: middle; margin-right: 5px; border-radius: 2px; }
+      svg.tide .tide-ext-bg { fill: var(--surface); fill-opacity: 0.84; pointer-events: none; }
+      :root[data-theme="dark"] svg.tide .tide-ext-bg { fill-opacity: 0.88; }
+      svg.tide .tide-ext-label {
+        paint-order: stroke fill;
+        stroke: var(--surface);
+        stroke-width: 3px;
+        stroke-linejoin: round;
+        pointer-events: none;
+      }
+      .legend { display: flex; flex-direction: column; gap: 4px; padding: 8px 2px 2px; font-size: 10.5px; letter-spacing: -0.02em; color: var(--dim); line-height: 1.4; }
+      .legend-group { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 7px; }
+      .legend-group.prob-only { gap: 3px 6px; }
+      .legend .lg-item { display: inline-flex; align-items: center; white-space: nowrap; }
+      .legend .lg-sun { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+      .legend .lg-title { font-weight: 700; color: var(--ink-2); }
+      .legend .sw { display: inline-block; width: 11px; height: 8px; border-radius: 2px; margin-right: 3px; flex: none; }
+      .legend .ln { display: inline-block; width: 11px; border-top: 3px solid var(--line); margin-right: 3px; border-radius: 2px; flex: none; }
+      body.sea-only .legend-group.prob-only { display: none; }
+      @media (min-width: 700px) {
+        .legend { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 8px 4px 2px; font-size: 12px; letter-spacing: 0; }
+        .legend-group, .legend-group.prob-only { gap: 4px 12px; }
+        .legend .lg-sun { gap: 10px; }
+        .legend .sw { width: 16px; height: 10px; margin-right: 5px; }
+        .legend .ln { width: 16px; margin-right: 5px; }
+      }
 
       /* ---- readout (fixed panel under the chart) ---- */
       .readout {
@@ -570,7 +592,7 @@
       .readout .r-time { font-size: 26px; font-weight: 700; line-height: 1.1; }
       .readout .r-time .r-day { font-size: 13px; font-weight: 700; color: var(--sunset); margin-right: 6px; }
       .readout .r-height { font-size: 19px; font-weight: 700; color: var(--line-deep); }
-      .readout .r-height small { font-size: 12px; color: var(--dim); font-weight: 500; margin-left: 4px; }
+      .readout .r-height small { font-size: 12px; color: var(--dim); font-weight: 500; margin-left: 1px; }
       .readout .r-flow { font-size: 15px; font-weight: 900; }
       .readout .r-slack { font-size: 12px; font-weight: 700; color: var(--line-deep); background: var(--surface-2); padding: 4px 9px; border-radius: 3px; }
       .readout .r-next { font-size: 13.5px; color: var(--ink-2); min-width: 0; overflow-wrap: break-word; }
@@ -735,13 +757,20 @@
         transition: opacity 110ms ease-out;
       }
       .prob-notice .notice-toggle:active { opacity: 0.78; }
-      .prob-notice .notice-summary { flex: 1 1 auto; }
+      .prob-notice .notice-summary { flex: 1 1 auto; min-width: 0; }
+      .prob-notice .notice-paren { display: inline-block; white-space: nowrap; }
+      @media (max-width: 340px) {
+        .prob-notice .notice-paren { white-space: normal; }
+      }
       .prob-notice .notice-chev { border-color: var(--gold-ink); }
       .prob-notice .notice-toggle[aria-expanded="true"] .notice-chev { transform: rotate(225deg) translate(-1px, -1px); }
       .prob-notice .notice-detail { display: block; margin-top: 6px; }
       .prob-notice .notice-detail[hidden] { display: none; }
       .prob-note { font-size: 12.5px; color: var(--dim); line-height: 1.75; margin: 10px 4px 2px; overflow-wrap: break-word; }
-      .legend .pln { display: inline-block; width: 18px; border-top: 4px solid; vertical-align: middle; margin-right: 5px; border-radius: 2px; }
+      .legend .pln { display: inline-block; width: 11px; border-top: 4px solid; margin-right: 3px; border-radius: 2px; flex: none; }
+      @media (min-width: 700px) {
+        .legend .pln { width: 16px; margin-right: 5px; }
+      }
 
       /* ---- readout probability chips ---- */
       .r-prob-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
@@ -1220,15 +1249,21 @@ section.panel[aria-label="海況パネル"] { margin-top: 10px; }
             <p class="prob-notice" id="probNotice" hidden></p>
             <div class="chart-wrap" id="chartWrap"></div>
             <div class="legend" aria-label="釣れる確率の凡例">
-              <span><span class="ln"></span>潮位（推算）</span>
-              <span class="prob-only" style="font-weight: 700; color: var(--ink-2);">釣れる確率（期待値）</span>
-              <span class="prob-only"><span class="pln" style="border-top-color: var(--prob-high);"></span>高</span>
-              <span class="prob-only"><span class="pln" style="border-top-color: var(--prob-mid);"></span>やや高</span>
-              <span class="prob-only"><span class="pln" style="border-top-color: var(--prob-low);"></span>中</span>
-              <span class="prob-only"><span class="pln" style="border-top-color: var(--prob-minor);"></span>やや低</span>
-              <span><span class="sw" style="background: var(--slack); border: 1px solid var(--border);"></span>潮止まり前後1時間</span>
-              <span style="color: var(--sunrise); font-weight: 700;">┊ 日の出</span>
-              <span style="color: var(--sunset); font-weight: 700;">┊ 日の入り</span>
+              <div class="legend-group">
+                <span class="lg-item"><span class="ln"></span>潮位（推算）</span>
+                <span class="lg-item"><span class="sw" style="background: var(--slack); border: 1px solid var(--border);"></span>潮止まり前後1時間</span>
+                <span class="lg-sun">
+                  <span class="lg-item" style="color: var(--sunrise); font-weight: 700;">┊日の出</span>
+                  <span class="lg-item" style="color: var(--sunset); font-weight: 700;">┊日の入り</span>
+                </span>
+              </div>
+              <div class="legend-group prob-only">
+                <span class="lg-item lg-title">釣れる確率（期待値）</span>
+                <span class="lg-item"><span class="pln" style="border-top-color: var(--prob-high);"></span>高</span>
+                <span class="lg-item"><span class="pln" style="border-top-color: var(--prob-mid);"></span>やや高</span>
+                <span class="lg-item"><span class="pln" style="border-top-color: var(--prob-low);"></span>中</span>
+                <span class="lg-item"><span class="pln" style="border-top-color: var(--prob-minor);"></span>やや低</span>
+              </div>
             </div>
             <div class="band" hidden>
               <div class="band-head"><span class="reg">Week</span><span class="band-title">1週間の潮位</span></div>
@@ -1238,7 +1273,7 @@ section.panel[aria-label="海況パネル"] { margin-top: 10px; }
               <div class="reg" style="margin-bottom: 4px;">Readout</div>
               <div class="r-row">
                 <span class="r-time tnum"><span class="r-day" id="rDay"></span><span id="rTime">--:--</span></span>
-                <span class="r-height tnum"><span id="rHeight">—</span><small>相対cm</small></span>
+                <span class="r-height tnum"><span id="rHeight">—</span><small>（相対）</small></span>
                 <span class="r-flow" id="rFlow"></span>
                 <span class="r-slack" id="rSlack" hidden>潮止まり帯</span>
                 <span class="pin-flag" id="rPin" hidden>ピン留め中</span>
@@ -1258,7 +1293,7 @@ section.panel[aria-label="海況パネル"] { margin-top: 10px; }
                 <span class="acc-chev" aria-hidden="true"></span>
               </button>
               <div class="acc-body" id="accProbBody" hidden>
-                <p class="prob-note">線の色は釣れる確率の期待値の段階で、潮止まりからの時間と、マズメ（日の出・日の入りの前後）との重なりを中心に判定しています。昼の潮止まりだけでは赤にはならず、マズメと重なる潮止まりが最も高くなります。時期も見ていて、魚種ごとの季節の窓と段下げ、波・風・うねり・流れ・水温の状態による段下げ、前日と直前48時間の雨による段下げがかかります（ヒラメは水温17℃台の時間帯で1段上がります）。季節の窓の外の魚種は対象外として、確率の色自体を付けません。大潮の日は期待値が少し上がります。日の出から4時間以内に干潮がある日は、マゴチの期待値が1段下がります。</p>
+                <p class="prob-note">線の色は釣れる確率の期待値の段階で、潮止まりからの時間と、マズメ（日の出・日の入りの前後）との重なりを中心に判定しています。昼の潮止まりだけでは赤にはならず、マズメと重なる潮止まりが最も高くなります。時期も見ていて、魚種ごとの対象期間（シーズン）と段下げ、波・風・うねり・流れ・水温の状態による段下げ、前日と直前48時間の雨による段下げがかかります（ヒラメは水温17℃台の時間帯で1段上がります）。シーズン外（対象期間外）の魚種は対象外として、確率の色自体を付けません。大潮の日は期待値が少し上がります。日の出から4時間以内に干潮がある日は、マゴチの期待値が1段下がります。</p>
               </div>
             </div>
           </section>
@@ -2116,11 +2151,149 @@ section.panel[aria-label="海況パネル"] { margin-top: 10px; }
     }
   }
 
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var tideUiBusy = false;
+  var tideUiObs = null;
+
+  function rewriteSeasonWording(str) {
+    if (!str || str.indexOf("窓") === -1) return str;
+    return str
+      .replace(/([^。、\s]+?)は対象外（季節の窓の外）で、確率の色は付きません。\s*[^。]+?は([^。]+?)から([^。]+?)までが窓の中です。/g, "$1はシーズン外のため、確率の色は付きません（対象期間：$2〜$3）。")
+      .replace(/([^。、\s]+?)は対象外（季節の窓の外）で、確率の色は付きません。\s*[^。]+?は([^。]+?)までが窓の中です。/g, "$1はシーズン外のため、確率の色は付きません（対象期間：〜$2）。")
+      .replace(/対象外（季節の窓の外）/g, "シーズン外")
+      .replace(/朝の窓に干潮による段下げ/g, "朝の干潮（日の出から4時間以内）による段下げ")
+      .replace(/([^。]+?)から([^。]+?)までが窓の中です。/g, "対象期間は$1〜$2です。")
+      .replace(/([^。]+?)までが窓の中です。/g, "対象期間は〜$1です。")
+      .replace(/季節の窓の外/g, "シーズン外")
+      .replace(/季節の窓/g, "対象期間（シーズン）")
+      .replace(/窓の中/g, "対象期間内");
+  }
+
+  function rewriteSeasonNodes(root) {
+    if (!root) return;
+    if (root.nodeType === 3) {
+      var next = rewriteSeasonWording(root.nodeValue);
+      if (next !== root.nodeValue) root.nodeValue = next;
+      return;
+    }
+    var children = root.childNodes;
+    for (var i = 0; i < children.length; i++) {
+      rewriteSeasonNodes(children[i]);
+    }
+  }
+
+  function polishTideChart() {
+    var cw = byId("chartWrap");
+    if (!cw) return;
+    var svg = cw.querySelector("svg.tide") || cw.querySelector("svg");
+    if (!svg) return;
+
+    var texts = svg.querySelectorAll("text");
+    var targets = [];
+    for (var i = 0; i < texts.length; i++) {
+      var el = texts[i];
+      var cls = el.getAttribute("class") || "";
+      if (cls.indexOf("tide-ext-label") !== -1) continue;
+      var txt = (el.textContent || "").trim();
+      if (txt.indexOf("最大 ") === 0 || txt.indexOf("最小 ") === 0 || txt === "0cm") {
+        targets.push(el);
+      }
+    }
+    if (!targets.length) return;
+
+    var anchor = null;
+    var topNodes = svg.children;
+    for (var c = 0; c < topNodes.length; c++) {
+      var marker = (topNodes[c].id || "") + " " + (topNodes[c].getAttribute("class") || "");
+      if (/\b(sel|cursor|hover|pin|hit)\b|selLine|selDot|cursor/i.test(marker)) {
+        anchor = topNodes[c];
+        break;
+      }
+    }
+
+    for (var j = 0; j < targets.length; j++) {
+      var t = targets[j];
+      var prevCls = t.getAttribute("class") || "";
+      t.setAttribute("class", prevCls ? (prevCls + " tide-ext-label") : "tide-ext-label");
+      var bbox = null;
+      try { bbox = t.getBBox(); } catch (e) {}
+
+      var grp = document.createElementNS(SVG_NS, "g");
+      grp.setAttribute("class", "tide-ext-group");
+      grp.setAttribute("pointer-events", "none");
+      if (bbox && bbox.width > 0 && bbox.height > 0) {
+        var bg = document.createElementNS(SVG_NS, "rect");
+        bg.setAttribute("class", "tide-ext-bg");
+        bg.setAttribute("x", (bbox.x - 3).toFixed(2));
+        bg.setAttribute("y", (bbox.y - 1.5).toFixed(2));
+        bg.setAttribute("width", (bbox.width + 6).toFixed(2));
+        bg.setAttribute("height", (bbox.height + 3).toFixed(2));
+        bg.setAttribute("rx", "2");
+        bg.setAttribute("pointer-events", "none");
+        grp.appendChild(bg);
+      }
+      grp.appendChild(t);
+      if (anchor && anchor.parentNode === svg) {
+        svg.insertBefore(grp, anchor);
+      } else {
+        svg.appendChild(grp);
+      }
+    }
+  }
+
+  function polishProbNotice() {
+    var notice = byId("probNotice");
+    if (notice) {
+      rewriteSeasonNodes(notice);
+      var summary = notice.querySelector(".notice-summary");
+      if (summary && !summary.querySelector(".notice-paren")) {
+        var txt = summary.textContent || "";
+        var phrase = "（この日は全体に色が付きません）";
+        var idx = txt.indexOf(phrase);
+        if (idx !== -1) {
+          summary.innerHTML =
+            escHtml(txt.slice(0, idx)) +
+            '<span class="notice-paren">' + phrase + "</span>" +
+            escHtml(txt.slice(idx + phrase.length));
+        }
+      }
+    }
+    var spNote = byId("speciesNote");
+    if (spNote) rewriteSeasonNodes(spNote);
+  }
+
+  function polishProbReadout() {
+    var chips = byId("rProbChips");
+    if (chips) rewriteSeasonNodes(chips);
+  }
+
+  function polishBestTiming() {
+    var best = byId("bestGrid");
+    if (best) rewriteSeasonNodes(best);
+  }
+
+  function runTideUiPolish() {
+    if (tideUiBusy) return;
+    tideUiBusy = true;
+    try {
+      polishTideChart();
+      polishProbNotice();
+      polishProbReadout();
+      polishBestTiming();
+    } finally {
+      if (tideUiObs) tideUiObs.takeRecords();
+      tideUiBusy = false;
+    }
+  }
+
   var origRenderAll = typeof window.renderAll === "function" ? window.renderAll : null;
   var origRenderSea = typeof window.renderSea === "function" ? window.renderSea : null;
   var origRenderHeader = typeof window.renderHeader === "function" ? window.renderHeader : null;
   var origRenderHourly = typeof window.renderHourly === "function" ? window.renderHourly : null;
   var origRenderReadout = typeof window.renderReadout === "function" ? window.renderReadout : null;
+  var origRenderChart = typeof window.renderChart === "function" ? window.renderChart : null;
+  var origRenderNotice = typeof window.renderNotice === "function" ? window.renderNotice : null;
+  var origRenderBest = typeof window.renderBest === "function" ? window.renderBest : null;
 
   if (origRenderSea) {
     window.renderSea = function() {
@@ -2183,11 +2356,39 @@ section.panel[aria-label="海況パネル"] { margin-top: 10px; }
     };
   }
 
+  if (origRenderChart) {
+    window.renderChart = function() {
+      try {
+        origRenderChart.apply(this, arguments);
+      } catch (e) {}
+      runTideUiPolish();
+    };
+  }
+
+  if (origRenderNotice) {
+    window.renderNotice = function() {
+      try {
+        origRenderNotice.apply(this, arguments);
+      } catch (e) {}
+      runTideUiPolish();
+    };
+  }
+
+  if (origRenderBest) {
+    window.renderBest = function() {
+      try {
+        origRenderBest.apply(this, arguments);
+      } catch (e) {}
+      runTideUiPolish();
+    };
+  }
+
   if (origRenderReadout) {
     window.renderReadout = function() {
       try {
         origRenderReadout.apply(this, arguments);
       } catch (e) {}
+      runTideUiPolish();
       sanitizeDom();
     };
   }
@@ -2209,15 +2410,26 @@ section.panel[aria-label="海況パネル"] { margin-top: 10px; }
         } catch (e) {
           applyErrorFallback("海況データの表示中にエラーが発生しました。再試行してください。");
         }
+        runTideUiPolish();
         sanitizeDom();
       } else {
         try {
           origRenderAll.apply(this, arguments);
         } catch (e) {}
         applyErrorFallback();
+        runTideUiPolish();
         sanitizeDom();
       }
     };
+  }
+
+  if (typeof MutationObserver === "function") {
+    tideUiObs = new MutationObserver(runTideUiPolish);
+    var obsIds = ["chartWrap", "probNotice", "speciesNote", "rProbChips", "bestGrid"];
+    for (var oi = 0; oi < obsIds.length; oi++) {
+      var obsEl = byId(obsIds[oi]);
+      if (obsEl) tideUiObs.observe(obsEl, { childList: true, subtree: true, characterData: true });
+    }
   }
 
   // Initial loading setup before LOADER.load() settles
@@ -2230,6 +2442,7 @@ section.panel[aria-label="海況パネル"] { margin-top: 10px; }
     if (state.data) {
       enhanceCondStatus();
       polishSeaConditions();
+      runTideUiPolish();
     }
   }
 
