@@ -866,12 +866,12 @@
 
       .cond-status { font-size: 12.5px; color: var(--ink-2); margin: 0 0 10px; line-height: 1.55; overflow-wrap: break-word; overflow-x: clip; }
       .cond-status:empty { display: none; }
-      .cond-status-list { display: flex; flex-wrap: wrap; align-items: baseline; row-gap: 2px; margin-left: -0.85em; }
+      .cond-status-list { display: flex; flex-wrap: wrap; align-items: baseline; row-gap: 2px; margin-left: -1em; }
       .cond-status-list .cond-seg { display: inline-flex; align-items: baseline; white-space: nowrap; max-width: 100%; }
       .cond-status-list .cond-seg.is-wrap { white-space: normal; }
       .cond-status-list .cond-seg::before {
-        content: "・"; display: inline-block; width: 0.85em; text-align: center;
-        color: var(--dim); flex: none;
+        content: "・"; display: inline-block; width: 1em; text-align: center;
+        color: var(--dim); flex: none; overflow: hidden;
       }
       .cond-status-list .sea-only-tag { margin-left: 5px; }
       .cond-status-list .inline-retry-btn { margin-left: 8px; }
@@ -1002,7 +1002,7 @@
       .metric.metric-sun .sun-pair { display: inline-flex; align-items: baseline; white-space: nowrap; }
       .metric.metric-sun .sun-sep { color: var(--dim); font-weight: 500; margin: 0 0.16em; }
       @media (max-width: 385px) {
-        .metric.metric-sun .m-value { font-size: 14.5px; letter-spacing: -0.03em; }
+        .metric.metric-sun .m-value { font-size: clamp(12.5px, 3.85vw, 14.5px); letter-spacing: -0.03em; }
         .metric.metric-sun .sun-sep { margin: 0 0.12em; }
       }
       @media (min-width: 700px) {
@@ -1279,7 +1279,7 @@
         font-variant-numeric: tabular-nums;
       }
       .morning-brief .mb-diff { font-weight: 500; color: var(--ink-2); opacity: 1; }
-      .morning-brief .mb-nw { display: inline-block; white-space: nowrap; }
+      .morning-brief .mb-nw { display: inline; white-space: nowrap; }
 
 /* ===== rebuild (stage 2): sea panel sits under the spot tabs ===== */
 section.panel[aria-label="海況パネル"] { margin-top: 7px; }
@@ -2102,8 +2102,8 @@ section.panel[aria-label="海況パネル"] { margin-top: 7px; }
     var html = base;
     html = html
       .replace(/モデル値（Open-Meteo）/g, "Open-Meteoモデル値")
-      .replace(/各項目の値は選択した時間帯（(\d{2}:00)）の値です/g, "選択時刻（$1）の値")
-      .replace(/各項目の値はその日の最大波高の時間帯（(\d{2}:00)）の値です/g, "最大波高時（$1）の値");
+      .replace(/各項目の値は選択した時間帯（(\d{2}:00)）の値です/g, "選択時刻（$1）")
+      .replace(/各項目の値はその日の最大波高の時間帯（(\d{2}:00)）の値です/g, "最大波高時（$1）");
     var isOffline = isOfflineNow();
     if (isOffline) {
       if (html.indexOf(OFFLINE_SUFFIX) === -1) html += OFFLINE_SUFFIX;
@@ -2169,7 +2169,7 @@ section.panel[aria-label="海況パネル"] { margin-top: 7px; }
       "$1$2"
     );
     return escHtml(normalized).replace(
-      /(（[0-9–\-]+時）|(?:波|水温|最大)\s+[+−\-±]?\d+(?:\.\d+)?(?:m\/s|km\/h|hPa|mm|℃|m|s|%)|[+−\-±]?\d+(?:\.\d+)?(?:m\/s|km\/h|hPa|mm|℃|m|s|%)|追い風|向かい風|横風|昨日朝と比べて)/g,
+      /(\d{1,2}\/\d{1,2}の朝|（[0-9–\-]+時）は、?|(?:波|水温|最大)\s+[+−\-±]?\d+(?:\.\d+)?(?:m\/s|km\/h|hPa|mm|℃|m|s|%)[、。・]?|(?:北北東|北北西|東北東|東南東|南南東|南南西|西南西|西北西|北東|南東|南西|北西|北|東|南|西)(?:の(?:追い風|向かい風|横風)|から)[、。・]?|[+−\-±]?\d+(?:\.\d+)?(?:m\/s|km\/h|hPa|mm|℃|m|s|%)[、。・]?|波は|うねりは|追い風[、。・]?|向かい風[、。・]?|横風[、。・]?|昨日朝と比べて)/g,
       '<span class="mb-nw">$1</span>'
     );
   }
@@ -2252,87 +2252,88 @@ section.panel[aria-label="海況パネル"] { margin-top: 7px; }
     // 4. Metric cards: prevent awkward wraps, clarify daily precipitation total, unify unit spacing,
     //    and relocate mean tide / deviation details out of the Sun card into a full-width bottom row
     var grid = byId("metricGrid");
-    if (!grid) return;
-    var cards = grid.querySelectorAll(".metric:not(.metric-tide-ref)");
-    var tideRefParts = null;
+    if (grid) {
+      var cards = grid.querySelectorAll(".metric:not(.metric-tide-ref)");
+      var tideRefParts = null;
 
-    for (var i = 0; i < cards.length; i++) {
-      var card = cards[i];
-      var regEl = card.querySelector(".m-head .reg");
-      var reg = regEl ? (regEl.textContent || "").trim().toLowerCase() : "";
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        var regEl = card.querySelector(".m-head .reg");
+        var reg = regEl ? (regEl.textContent || "").trim().toLowerCase() : "";
 
-      if (reg === "wind") {
-        var wv = card.querySelector(".m-value");
-        if (wv && !wv.querySelector(".sea-nw")) {
-          var wn = wv.querySelector(".wind-note");
-          if (wn) {
-            var leadHtml = wv.innerHTML.slice(0, wv.innerHTML.indexOf('<span class="wind-note">'));
-            wv.innerHTML = '<span class="sea-nw">' + leadHtml + '</span>' + wn.outerHTML;
+        if (reg === "wind") {
+          var wv = card.querySelector(".m-value");
+          if (wv && !wv.querySelector(".sea-nw")) {
+            var wn = wv.querySelector(".wind-note");
+            if (wn) {
+              var leadHtml = wv.innerHTML.slice(0, wv.innerHTML.indexOf('<span class="wind-note">'));
+              wv.innerHTML = '<span class="sea-nw">' + leadHtml + '</span>' + wn.outerHTML;
+            }
+          }
+        } else if (reg === "precip") {
+          var pSub = card.querySelector(".m-sub");
+          if (pSub) {
+            pSub.innerHTML = (pSub.textContent || "").replace(
+              /降水量\s*([0-9.]+)\s*mm/,
+              '日合計 <span class="tnum">$1mm</span>'
+            );
+          }
+        } else if (reg === "current") {
+          var cSub = card.querySelector(".m-sub");
+          if (cSub && (cSub.textContent || "").indexOf("（モデル値）") !== -1) {
+            cSub.innerHTML = escHtml(cSub.textContent).replace(
+              /（モデル値）/,
+              '<span class="sea-nw">（モデル値）</span>'
+            );
+          }
+        } else if (reg === "sun") {
+          var sv = card.querySelector(".m-value");
+          if (sv && !sv.querySelector(".sun-pair")) {
+            var svText = (sv.textContent || "").trim();
+            var mSun = /^(\d{2}:\d{2})\s*\/\s*(\d{2}:\d{2})$/.exec(svText);
+            if (mSun) {
+              card.classList.add("metric-sun");
+              sv.innerHTML =
+                '<span class="sun-pair tnum"><span>' + mSun[1] +
+                '</span><span class="sun-sep" aria-hidden="true">/</span><span>' + mSun[2] +
+                '</span></span>';
+            }
+          }
+          var sunDetails = card.querySelector(".m-details");
+          if (sunDetails && (sunDetails.textContent || "").indexOf("平均潮位") !== -1) {
+            tideRefParts = sunDetails.innerHTML
+              .split(/<br\s*\/?>/i)
+              .map(function(part) { return part.trim(); })
+              .filter(Boolean);
+            sunDetails.remove();
           }
         }
-      } else if (reg === "precip") {
-        var pSub = card.querySelector(".m-sub");
-        if (pSub) {
-          pSub.innerHTML = (pSub.textContent || "").replace(
-            /降水量\s*([0-9.]+)\s*mm/,
-            '日合計 <span class="tnum">$1mm</span>'
-          );
-        }
-      } else if (reg === "current") {
-        var cSub = card.querySelector(".m-sub");
-        if (cSub && (cSub.textContent || "").indexOf("（モデル値）") !== -1) {
-          cSub.innerHTML = escHtml(cSub.textContent).replace(
-            /（モデル値）/,
-            '<span class="sea-nw">（モデル値）</span>'
-          );
-        }
-      } else if (reg === "sun") {
-        var sv = card.querySelector(".m-value");
-        if (sv && !sv.querySelector(".sun-pair")) {
-          var svText = (sv.textContent || "").trim();
-          var mSun = /^(\d{2}:\d{2})\s*\/\s*(\d{2}:\d{2})$/.exec(svText);
-          if (mSun) {
-            card.classList.add("metric-sun");
-            sv.innerHTML =
-              '<span class="sun-pair tnum"><span>' + mSun[1] +
-              '</span><span class="sun-sep" aria-hidden="true">/</span><span>' + mSun[2] +
-              '</span></span>';
+      }
+
+      var existingRef = grid.querySelector(".metric-tide-ref");
+      if (existingRef) existingRef.remove();
+
+      if (tideRefParts && tideRefParts.length) {
+        var refCard = document.createElement("div");
+        refCard.className = "metric metric-tide-ref";
+        var itemsHtml = [];
+        for (var p = 0; p < tideRefParts.length; p++) {
+          var line = tideRefParts[p];
+          if (line.indexOf("実測の季節変動込み") !== -1) {
+            var noteHtml = line.replace(/(（[^）]+）)/g, '<span class="sea-nw">$1</span>');
+            itemsHtml.push('<span class="m-tide-ref-note">' + noteHtml + '</span>');
+          } else {
+            var itemHtml = line
+              .replace(/([+−\-]?\d+(?:\.\d+)?cm)/g, '<span class="tnum">$1</span>')
+              .replace(/(（[^）]+）)/g, '<span class="sea-nw">$1</span>');
+            itemsHtml.push('<span class="m-tide-ref-item">' + itemHtml + '</span>');
           }
         }
-        var sunDetails = card.querySelector(".m-details");
-        if (sunDetails && (sunDetails.textContent || "").indexOf("平均潮位") !== -1) {
-          tideRefParts = sunDetails.innerHTML
-            .split(/<br\s*\/?>/i)
-            .map(function(part) { return part.trim(); })
-            .filter(Boolean);
-          sunDetails.remove();
-        }
+        refCard.innerHTML =
+          '<div class="m-head"><span class="m-label">平均潮位・偏差</span><span class="reg">Mean Tide</span></div>' +
+          '<div class="m-tide-ref-body">' + itemsHtml.join("") + '</div>';
+        grid.appendChild(refCard);
       }
-    }
-
-    var existingRef = grid.querySelector(".metric-tide-ref");
-    if (existingRef) existingRef.remove();
-
-    if (tideRefParts && tideRefParts.length) {
-      var refCard = document.createElement("div");
-      refCard.className = "metric metric-tide-ref";
-      var itemsHtml = [];
-      for (var p = 0; p < tideRefParts.length; p++) {
-        var line = tideRefParts[p];
-        if (line.indexOf("実測の季節変動込み") !== -1) {
-          var noteHtml = line.replace(/(（[^）]+）)/g, '<span class="sea-nw">$1</span>');
-          itemsHtml.push('<span class="m-tide-ref-note">' + noteHtml + '</span>');
-        } else {
-          var itemHtml = line
-            .replace(/([+−\-]?\d+(?:\.\d+)?cm)/g, '<span class="tnum">$1</span>')
-            .replace(/(（[^）]+）)/g, '<span class="sea-nw">$1</span>');
-          itemsHtml.push('<span class="m-tide-ref-item">' + itemHtml + '</span>');
-        }
-      }
-      refCard.innerHTML =
-        '<div class="m-head"><span class="m-label">平均潮位・偏差</span><span class="reg">Mean Tide</span></div>' +
-        '<div class="m-tide-ref-body">' + itemsHtml.join("") + '</div>';
-      grid.appendChild(refCard);
     }
 
     // 5. Direction arrows (swell / wind / current): replace 3-fold symmetric "▲" glyph with an
