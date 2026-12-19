@@ -462,12 +462,23 @@
         .date-meta .chip-row:nth-child(2) .chip-sun .sun-sep { display: inline-block; width: 0.18em; }
         .date-meta .chip-row:nth-child(2) .chip-sun .sun-gap { display: none; }
       }
-      /* 日の出・日の入りチップのアイコン：太陽は従来の意味色のまま、
-         矢印だけ互いの色にする（2026-12-09 本人修正指示） */
-      .chip .sun-up .sun-glyph { color: var(--sunrise); }
-      .chip .sun-up .sun-arrow { color: var(--sunset); }
-      .chip .sun-down .sun-glyph { color: var(--sunset); }
-      .chip .sun-down .sun-arrow { color: var(--sunrise); }
+      /* 日の出・日の入りチップの単色SVGアイコン（日の出＝赤系 var(--sunset)、
+         日の入り＝青系 var(--sunrise)。共有カードと同一の色コード） */
+      .chip .sun-up,
+      .chip .sun-down {
+        display: inline-flex;
+        align-items: center;
+        vertical-align: -0.13em;
+        line-height: 1;
+      }
+      .chip .sun-up { color: var(--sunset); }
+      .chip .sun-down { color: var(--sunrise); }
+      .chip .sun-icon-svg {
+        display: block;
+        width: 1.33em;
+        height: 1em;
+        flex: none;
+      }
 
       /* ---- spot switch (segmented, peers) ---- */
       .spot-switch {
@@ -624,7 +635,7 @@
       }
       @media (max-width: 420px) {
         .danger-alert.is-danger {
-          font-size: 13.5px; letter-spacing: 0;
+          font-size: clamp(10.8px, 3.05vw, 12.5px); letter-spacing: -0.025em;
         }
       }
 
@@ -2691,6 +2702,59 @@ svg.tide .tide-mazume-band {
 
   var DIR_ARROW_SVG = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1L10.3 10.7L6 8.3L1.7 10.7Z" fill="currentColor"/></svg>';
 
+  var SUN_ICON_SPEC = {
+    viewBox: "0 0 24 18",
+    w: 24,
+    h: 18,
+    rise: {
+      fills: ["M7.3 6A3 3 0 1 0 7.3 12A3 3 0 1 0 7.3 6Z"],
+      strokes: [
+        { d: "M7.3 2.7V4.2M7.3 13.8V15.3M1 9H2.5M12.1 9H13.6M2.9 4.6L3.9 5.6M11.7 4.6L10.7 5.6M2.9 13.4L3.9 12.4M11.7 13.4L10.7 12.4", width: 1.65 },
+        { d: "M19.8 15.2V3.2M16.8 6.3L19.8 3.1L22.8 6.3", width: 1.9 }
+      ]
+    },
+    set: {
+      fills: ["M3.5 14A3.8 3.8 0 0 1 11.1 14Z"],
+      strokes: [
+        { d: "M1 14H13.6", width: 1.8 },
+        { d: "M7.3 6.2V8.2M1.7 8.6L3.1 10M12.9 8.6L11.5 10", width: 1.65 },
+        { d: "M19.8 2.8V14.8M16.8 11.7L19.8 14.9L22.8 11.7", width: 1.9 }
+      ]
+    }
+  };
+
+  function buildSunIconSvg(kind) {
+    var def = SUN_ICON_SPEC[kind];
+    if (!def) return "";
+    var parts = ['<svg class="sun-icon-svg" viewBox="' + SUN_ICON_SPEC.viewBox + '" aria-hidden="true" focusable="false">'];
+    for (var i = 0; i < def.fills.length; i++) {
+      parts.push('<path d="' + def.fills[i] + '" fill="currentColor"/>');
+    }
+    for (var j = 0; j < def.strokes.length; j++) {
+      var st = def.strokes[j];
+      parts.push(
+        '<path d="' + st.d + '" fill="none" stroke="currentColor" stroke-width="' +
+        st.width + '" stroke-linecap="round" stroke-linejoin="round"/>'
+      );
+    }
+    parts.push("</svg>");
+    return parts.join("");
+  }
+
+  function applySunChipIcons(root) {
+    if (!root) return;
+    var sunUp = root.querySelector(".sun-up");
+    if (sunUp && !sunUp.querySelector("svg.sun-icon-svg") && !sunUp.querySelector("b")) {
+      sunUp.innerHTML = buildSunIconSvg("rise");
+    }
+    var sunDown = root.querySelector(".sun-down");
+    if (sunDown && !sunDown.querySelector("svg.sun-icon-svg") && !sunDown.querySelector("b")) {
+      sunDown.innerHTML = buildSunIconSvg("set");
+    }
+  }
+
+  window.__TIDEREAD_SUN_ICONS = { spec: SUN_ICON_SPEC, svg: buildSunIconSvg };
+
   function formatBriefText(text) {
     var normalized = String(text || "").replace(
       /([+−\-±]?\d+(?:\.\d+)?)\s+(m\/s|km\/h|hPa|mm|℃|m|s|%)/g,
@@ -3009,6 +3073,9 @@ svg.tide .tide-mazume-band {
         }
       }
     }
+
+    var dateMeta = byId("dateMeta");
+    if (dateMeta) applySunChipIcons(dateMeta);
   }
 
   function isFiniteNum(v) {
@@ -3471,7 +3538,7 @@ svg.tide .tide-mazume-band {
 
     if (row.wave >= DANGER_WAVE_THRESHOLD) {
       el.className = "danger-alert is-danger";
-      el.textContent = "危険 波高" + row.wave.toFixed(2) + "m(" + displayHour + "時) 立ち込みは控えて";
+      el.textContent = "危険：波高 " + row.wave.toFixed(2) + "m（" + displayHour + "時）— 立ち込みは控えてください";
       el.hidden = false;
       return;
     }
@@ -4853,6 +4920,7 @@ svg.tide .tide-mazume-band {
   function normalizeSunChipSpacing(sunChip) {
     if (!sunChip) return;
     sunChip.classList.add("chip-sun");
+    applySunChipIcons(sunChip);
     if (sunChip.querySelector(".sun-sep")) return;
     var sunUp = sunChip.querySelector(".sun-up");
     var sunDown = sunChip.querySelector(".sun-down");
@@ -5561,7 +5629,8 @@ svg.tide .tide-mazume-band {
     for (var i = 0; i < runs.length; i++) {
       var r = runs[i];
       if (r.gap) total += r.gap;
-      total += measure(r.text, r.font);
+      if (r.sunIcon) total += r.iconW || 0;
+      else total += measure(r.text, r.font);
     }
     return total;
   }
@@ -5577,16 +5646,20 @@ svg.tide .tide-mazume-band {
     var numStroke = Math.max(0.4, +(size * 0.016).toFixed(2));
 
     if (cell.sun && (cell.sun.rise || cell.sun.set)) {
-      var arrowFont = "700 " + Math.round(size * 0.88) + "px " + sans;
-      var arrowDy = -Math.round(size * 0.04);
+      var sunSpec = (typeof window !== "undefined" && window.__TIDEREAD_SUN_ICONS)
+        ? window.__TIDEREAD_SUN_ICONS.spec
+        : null;
+      var iconH = size * 0.86;
+      var iconW = iconH * (sunSpec ? (sunSpec.w / sunSpec.h) : (24 / 18));
+      var iconDy = -Math.round(size * 0.80);
       var sunRuns = [];
       if (cell.sun.rise) {
-        sunRuns.push({ text: "↑", font: arrowFont, fill: sunColors.rise, dy: arrowDy });
-        sunRuns.push({ text: cell.sun.rise, font: numFont, fill: pal.ink, gap: Math.round(size * 0.06), strokeWidth: numStroke });
+        sunRuns.push({ sunIcon: "rise", iconW: iconW, iconH: iconH, fill: sunColors.rise, dy: iconDy });
+        sunRuns.push({ text: cell.sun.rise, font: numFont, fill: pal.ink, gap: Math.round(size * 0.14), strokeWidth: numStroke });
       }
       if (cell.sun.set) {
-        sunRuns.push({ text: "↓", font: arrowFont, fill: sunColors.set, gap: sunRuns.length ? Math.round(size * 0.34) : 0, dy: arrowDy });
-        sunRuns.push({ text: cell.sun.set, font: numFont, fill: pal.ink, gap: Math.round(size * 0.06), strokeWidth: numStroke });
+        sunRuns.push({ sunIcon: "set", iconW: iconW, iconH: iconH, fill: sunColors.set, gap: sunRuns.length ? Math.round(size * 0.32) : 0, dy: iconDy });
+        sunRuns.push({ text: cell.sun.set, font: numFont, fill: pal.ink, gap: Math.round(size * 0.14), strokeWidth: numStroke });
       }
       return sunRuns;
     }
@@ -6009,6 +6082,31 @@ svg.tide .tide-mazume-band {
     return { w: W, h: H, ops: ops, pal: pal };
   };
 
+  function drawSunIconCanvas(ctx, kind, x, y, w, h, color) {
+    var icons = (typeof window !== "undefined" && window.__TIDEREAD_SUN_ICONS) ? window.__TIDEREAD_SUN_ICONS : null;
+    if (!icons || !icons.spec || !icons.spec[kind] || typeof Path2D !== "function") return;
+    var spec = icons.spec;
+    var def = spec[kind];
+    var sx = w / spec.w;
+    var sy = h / spec.h;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(sx, sy);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (var i = 0; i < def.fills.length; i++) {
+      ctx.fill(new Path2D(def.fills[i]));
+    }
+    for (var j = 0; j < def.strokes.length; j++) {
+      var st = def.strokes[j];
+      ctx.lineWidth = st.width;
+      ctx.stroke(new Path2D(st.d));
+    }
+    ctx.restore();
+  }
+
   window.renderCardOps = function(ctx, spec, logoImg) {
     var pal = spec.pal || CARD_DARK;
     for (var i = 0; i < spec.ops.length; i++) {
@@ -6079,6 +6177,11 @@ svg.tide .tide-mazume-band {
         for (var ri = 0; ri < op.runs.length; ri++) {
           var run = op.runs[ri];
           if (run.gap) cx += run.gap;
+          if (run.sunIcon) {
+            drawSunIconCanvas(ctx, run.sunIcon, cx, op.y + (run.dy || 0), run.iconW, run.iconH, run.fill);
+            cx += run.iconW || 0;
+            continue;
+          }
           ctx.font = run.font;
           ctx.fillStyle = run.fill;
           var ty = op.y + (run.dy || 0);
