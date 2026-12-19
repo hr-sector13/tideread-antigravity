@@ -447,10 +447,20 @@
       @media (max-width: 420px) {
         .chip-row { gap: 3px; }
         .chip { font-size: 12px; padding: 7px 4px; }
+        .date-meta .chip-row:nth-child(2) { gap: 2.5px; }
+        .date-meta .chip-row:nth-child(2) .chip { font-size: 11.5px; padding: 7px 3px; }
+        .date-meta .chip-row:nth-child(2) .chip-sun { letter-spacing: -0.02em; }
+        .date-meta .chip-row:nth-child(2) .chip-sun .sun-sep { display: inline-block; width: 0.24em; }
+        .date-meta .chip-row:nth-child(2) .chip-sun .sun-gap { display: inline-block; width: 0.1em; }
       }
       @media (max-width: 385px) {
         .chip-row { gap: 2.5px; }
         .chip { font-size: 11px; padding: 7px 3px; }
+        .date-meta .chip-row:nth-child(2) { gap: 2px; }
+        .date-meta .chip-row:nth-child(2) .chip { font-size: 10.5px; padding: 7px 2px; letter-spacing: -0.02em; }
+        .date-meta .chip-row:nth-child(2) .chip-sun { letter-spacing: -0.03em; }
+        .date-meta .chip-row:nth-child(2) .chip-sun .sun-sep { display: inline-block; width: 0.18em; }
+        .date-meta .chip-row:nth-child(2) .chip-sun .sun-gap { display: none; }
       }
       /* 日の出・日の入りチップのアイコン：太陽は従来の意味色のまま、
          矢印だけ互いの色にする（2026-12-09 本人修正指示） */
@@ -1347,10 +1357,23 @@
          バラつきを無くした。字下げは3行目と揃える） */
       .hour-row .h-line2 { margin-top: 2px; padding-left: 64px; }
       @media (max-width: 599px) { .hour-row .h-line2 { padding-left: 0; } }
-      /* 3行目＝水温・気圧・降水（旧 h-line2） */
-      .hour-row .h-line3 { font-size: 12.5px; color: var(--dim); margin-top: 2px; padding-left: 64px; line-height: 1.6; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+      /* 3行目＝気温・水温・気圧・降水（旧 h-line2） */
+      .hour-row .h-line3 { font-size: 12.5px; color: var(--dim); margin-top: 2px; padding-left: 64px; line-height: 1.6; font-variant-numeric: tabular-nums; white-space: nowrap; }
       .hour-row .h-line3 .h-unit { font-size: 0.92em; color: inherit; }
-      @media (max-width: 599px) { .hour-row .h-line3 { padding-left: 0; } }
+      .hour-row .h-line3 .h-air { color: inherit; font-variant-numeric: tabular-nums; }
+      .hour-row .h-line3 .h-sep { display: inline-block; width: 0.65em; }
+      @media (max-width: 599px) {
+        .hour-row .h-line3 { padding-left: 0; }
+        .hour-row .h-line3 .h-sep { width: 0.5em; }
+      }
+      @media (max-width: 420px) {
+        .hour-row .h-line3 { font-size: 10.8px; letter-spacing: -0.02em; word-spacing: -0.06em; }
+        .hour-row .h-line3 .h-sep { width: 0.35em; }
+      }
+      @media (max-width: 385px) {
+        .hour-row .h-line3 { font-size: 10px; letter-spacing: -0.03em; word-spacing: -0.1em; }
+        .hour-row .h-line3 .h-sep { width: 0.24em; }
+      }
       .hour-row .now-tag {
         display: inline-flex;
         align-items: center;
@@ -1821,6 +1844,7 @@ svg.tide .tide-mazume-band {
             <div class="chip-row" aria-hidden="true">
               <span class="chip chip-skel">うねり <b>—</b></span>
               <span class="chip chip-skel">水温 <b>—</b></span>
+              <span class="chip chip-skel">気温 <b>—</b></span>
             </div>
           </div>
         </div>
@@ -2034,7 +2058,7 @@ svg.tide .tide-mazume-band {
               </div>
               <div class="cl-row">
                 <dt>その他</dt>
-                <dd>うねり・気圧は基準がないため色を付けません</dd>
+                <dd>うねり・気温・気圧は基準がないため色を付けません</dd>
               </div>
             </dl>
           </div>
@@ -2409,7 +2433,7 @@ svg.tide .tide-mazume-band {
           u.className = "chip-unit";
           u.textContent = UNITS[label];
           b.insertAdjacentElement("afterend", u);
-        } else if (label === "水温") {
+        } else if (label === "水温" || label === "気温") {
           var txt = b.textContent;
           if (txt.slice(-1) === "℃") b.textContent = txt.slice(0, -1);
           var c = document.createElement("span");
@@ -4814,6 +4838,119 @@ svg.tide .tide-mazume-band {
     };
   }
 
+  var dateMetaUiBusy = false;
+  var dateMetaUiObs = null;
+
+  function getChipLabel(chip) {
+    if (!chip) return "";
+    for (var i = 0; i < chip.childNodes.length; i++) {
+      var n = chip.childNodes[i];
+      if (n.nodeType === 3 && n.textContent.trim()) return n.textContent.trim();
+    }
+    return "";
+  }
+
+  function normalizeSunChipSpacing(sunChip) {
+    if (!sunChip) return;
+    sunChip.classList.add("chip-sun");
+    if (sunChip.querySelector(".sun-sep")) return;
+    var sunUp = sunChip.querySelector(".sun-up");
+    var sunDown = sunChip.querySelector(".sun-down");
+    var icons = [sunUp, sunDown];
+    for (var i = 0; i < icons.length; i++) {
+      var ic = icons[i];
+      if (!ic || !ic.nextSibling || ic.nextSibling.nodeType !== 3) continue;
+      if (/^[\s\u00a0\u3000]+$/.test(ic.nextSibling.nodeValue || "")) {
+        var gap = document.createElement("span");
+        gap.className = "sun-gap";
+        gap.setAttribute("aria-hidden", "true");
+        gap.textContent = " ";
+        sunChip.replaceChild(gap, ic.nextSibling);
+      }
+    }
+    if (!sunDown) return;
+    var prev = sunDown.previousSibling;
+    if (prev && prev.nodeType === 3) {
+      var raw = prev.nodeValue || "";
+      if (/^[\s\u00a0\u3000]+$/.test(raw)) {
+        var sep = document.createElement("span");
+        sep.className = "sun-sep";
+        sep.setAttribute("aria-hidden", "true");
+        sep.textContent = " ";
+        sunChip.replaceChild(sep, prev);
+      } else {
+        var trimmed = raw.replace(/[\s\u00a0\u3000]+$/, "");
+        if (trimmed !== raw) {
+          prev.nodeValue = trimmed;
+          var sep2 = document.createElement("span");
+          sep2.className = "sun-sep";
+          sep2.setAttribute("aria-hidden", "true");
+          sep2.textContent = " ";
+          sunChip.insertBefore(sep2, sunDown);
+        }
+      }
+    }
+  }
+
+  function syncDateMetaAirChip() {
+    if (dateMetaUiBusy) return;
+    var meta = byId("dateMeta");
+    if (!meta || !state.data) return;
+    var rows = meta.querySelectorAll(".chip-row");
+    if (rows.length < 2) return;
+    var row2 = rows[1];
+    if (row2.querySelector(".chip-skel")) return;
+
+    dateMetaUiBusy = true;
+    try {
+      var series = (typeof daySeries === "function") ? daySeries(state.date) : null;
+      var hasSeries = Array.isArray(series) && series.length > 0;
+      var selH = (hasSeries && typeof selectedChipHour === "function") ? selectedChipHour(series) : null;
+      var hRow = (hasSeries && isFiniteNum(selH) && series[selH]) ? series[selH] : null;
+      var hasAir = !!(hRow && isFiniteNum(hRow.airTemp));
+
+      var airChip = row2.querySelector(".chip-air");
+      if (!airChip) {
+        airChip = document.createElement("span");
+        airChip.className = "chip chip-air";
+      }
+      var nextHtml = hasAir
+        ? ('気温<b class="tnum">' + hRow.airTemp.toFixed(1) + '<span class="chip-unit">℃</span></b>')
+        : '気温<b>—</b>';
+      if (airChip.innerHTML !== nextHtml) airChip.innerHTML = nextHtml;
+
+      var chips = row2.querySelectorAll(".chip");
+      var waterChip = null;
+      var sunChip = null;
+      for (var i = 0; i < chips.length; i++) {
+        var ch = chips[i];
+        if (ch === airChip) continue;
+        if (!sunChip && (ch.querySelector(".sun-up") || ch.querySelector(".sun-down"))) {
+          sunChip = ch;
+        } else if (!waterChip && getChipLabel(ch) === "水温") {
+          waterChip = ch;
+        }
+      }
+
+      if (sunChip) normalizeSunChipSpacing(sunChip);
+
+      if (!airChip.parentNode) {
+        if (waterChip && waterChip.nextSibling) {
+          row2.insertBefore(airChip, waterChip.nextSibling);
+        } else if (waterChip) {
+          row2.appendChild(airChip);
+        } else if (sunChip) {
+          row2.insertBefore(airChip, sunChip);
+        } else {
+          row2.appendChild(airChip);
+        }
+      }
+    } finally {
+      if (dateMetaUiObs) dateMetaUiObs.takeRecords();
+      dateMetaUiBusy = false;
+    }
+  }
+
   if (origRenderHeader) {
     window.renderHeader = function() {
       if (isInitialLoading && !state.data && !state.loadError) {
@@ -4826,6 +4963,7 @@ svg.tide .tide-mazume-band {
       } catch (e) {
         syncDateFallback();
       }
+      syncDateMetaAirChip();
       syncMazumeBtn(arguments[0]);
       sanitizeDom();
     };
@@ -4833,6 +4971,90 @@ svg.tide .tide-mazume-band {
 
   var hourlyUiBusy = false;
   var hourlyUiObs = null;
+
+  function findHourRowData(series, rowEl, rowIndex) {
+    if (!Array.isArray(series) || !series.length) return null;
+    var timeEl = rowEl.querySelector(".h-time");
+    var txt = timeEl ? (timeEl.textContent || "") : "";
+    var m = /(\d{1,2})\s*:\s*\d{2}|(\d{1,2})\s*時/.exec(txt);
+    if (m) {
+      var h = parseInt(m[1] != null ? m[1] : m[2], 10);
+      if (isFiniteNum(h)) {
+        if (series[h] && (!isFiniteNum(series[h].hour) || series[h].hour === h)) return series[h];
+        for (var k = 0; k < series.length; k++) {
+          if (series[k] && series[k].hour === h) return series[k];
+        }
+      }
+    }
+    return (rowIndex >= 0 && rowIndex < series.length) ? series[rowIndex] : null;
+  }
+
+  function makeHourlySep() {
+    var s = document.createElement("span");
+    s.className = "h-sep";
+    s.setAttribute("aria-hidden", "true");
+    return s;
+  }
+
+  function polishHourlyLine3(line3, hData) {
+    if (!line3) return;
+    wrapHourlyUnits(line3, false);
+    if (line3.querySelector(".h-air")) return;
+
+    var nodes = [];
+    for (var i = 0; i < line3.childNodes.length; i++) nodes.push(line3.childNodes[i]);
+    for (var j = 0; j < nodes.length; j++) {
+      var node = nodes[j];
+      if (node.nodeType === 3) {
+        var val = node.nodeValue || "";
+        if (/[\s\u00a0\u3000・]+(?=(?:気圧|降水))/.test(val)) {
+          var reSep = /[\s\u00a0\u3000・]+(?=(?:気圧|降水))/g;
+          var frag = document.createDocumentFragment();
+          var last = 0;
+          var mm;
+          while ((mm = reSep.exec(val)) !== null) {
+            if (mm.index > last) frag.appendChild(document.createTextNode(val.slice(last, mm.index)));
+            frag.appendChild(makeHourlySep());
+            last = mm.index + mm[0].length;
+          }
+          if (last < val.length) frag.appendChild(document.createTextNode(val.slice(last)));
+          line3.replaceChild(frag, node);
+        } else if (node.nextSibling && node.nextSibling.nodeType === 1) {
+          var nextTxt = (node.nextSibling.textContent || "").trim();
+          if ((nextTxt.indexOf("気圧") === 0 || nextTxt.indexOf("降水") === 0) && /[\s\u00a0\u3000・]+$/.test(val)) {
+            var trimmed = val.replace(/[\s\u00a0\u3000・]+$/, "");
+            if (trimmed) {
+              node.nodeValue = trimmed;
+              line3.insertBefore(makeHourlySep(), node.nextSibling);
+            } else {
+              line3.replaceChild(makeHourlySep(), node);
+            }
+          }
+        }
+      } else if (node.nodeType === 1) {
+        var elTxt = (node.textContent || "").trim();
+        var prevEl = node.previousSibling;
+        if ((elTxt.indexOf("気圧") === 0 || elTxt.indexOf("降水") === 0) &&
+            prevEl && prevEl.nodeType === 1 && (!prevEl.classList || !prevEl.classList.contains("h-sep"))) {
+          line3.insertBefore(makeHourlySep(), node);
+        }
+      }
+    }
+
+    var airSpan = document.createElement("span");
+    airSpan.className = "h-air";
+    if (hData && isFiniteNum(hData.airTemp)) {
+      airSpan.innerHTML = '気温 ' + hData.airTemp.toFixed(1) + '<span class="h-unit">℃</span>';
+    } else {
+      airSpan.textContent = '気温 —';
+    }
+    var firstChild = line3.firstChild;
+    if (firstChild && firstChild.nodeType === 3) {
+      firstChild.nodeValue = (firstChild.nodeValue || "").replace(/^[\s\u00a0\u3000]+/, "");
+    }
+    line3.insertBefore(makeHourlySep(), firstChild);
+    line3.insertBefore(airSpan, line3.firstChild);
+  }
 
   function wrapHourlyUnits(root, includeSec) {
     if (!root) return;
@@ -4898,6 +5120,7 @@ svg.tide .tide-mazume-band {
     if (!list) return;
     hourlyUiBusy = true;
     try {
+      var series = (typeof daySeries === "function" && state && state.date) ? daySeries(state.date) : null;
       var rows = list.querySelectorAll(".hour-row");
       for (var i = 0; i < rows.length; i++) {
         var row = rows[i];
@@ -4917,7 +5140,7 @@ svg.tide .tide-mazume-band {
         wrapHourlyUnits(row.querySelector(".h-main"), false);
         wrapHourlyUnits(row.querySelector(".h-swell"), true);
         wrapHourlyUnits(row.querySelector(".h-wind"), false);
-        wrapHourlyUnits(row.querySelector(".h-line3"), false);
+        polishHourlyLine3(row.querySelector(".h-line3"), findHourRowData(series, row, i));
       }
     } finally {
       if (hourlyUiObs) hourlyUiObs.takeRecords();
@@ -5009,6 +5232,7 @@ svg.tide .tide-mazume-band {
           applyErrorFallback("海況データの表示中にエラーが発生しました。再試行してください。");
         }
         try { renderProbBreakdownSynced(); } catch (e) { hideProbBreakdown(); }
+        syncDateMetaAirChip();
         polishHourlyList();
         runTideUiPolish();
         syncOfflinePrepUI();
@@ -5032,6 +5256,9 @@ svg.tide .tide-mazume-band {
       var obsEl = byId(obsIds[oi]);
       if (obsEl) tideUiObs.observe(obsEl, { childList: true, subtree: true, characterData: true });
     }
+    dateMetaUiObs = new MutationObserver(syncDateMetaAirChip);
+    var dateMetaEl = byId("dateMeta");
+    if (dateMetaEl) dateMetaUiObs.observe(dateMetaEl, { childList: true, subtree: true });
     hourlyUiObs = new MutationObserver(polishHourlyList);
     var hourlyEl = byId("hourlyList");
     if (hourlyEl) hourlyUiObs.observe(hourlyEl, { childList: true, subtree: true });
@@ -5197,7 +5424,7 @@ svg.tide .tide-mazume-band {
   var SUN_ARROW_LIGHT = { rise: "#c2577f", set: "#1d7fa8" };
   var SUN_ARROW_DARK  = { rise: "#e893b8", set: "#5fb9e3" };
 
-  var CARD_UNITS = { "波": "m", "波高": "m", "周期": "s", "風": "m/s", "水温": "℃" };
+  var CARD_UNITS = { "波": "m", "波高": "m", "周期": "s", "風": "m/s", "水温": "℃", "気温": "℃" };
   var TIDE_NAMES_RE = /^(?:大潮|中潮|小潮|長潮|若潮)$/;
   var COORD_RE = /(?:\d{2,3}\.\d{3,}|[NS]\s*\d{1,2}\s*[°度]|[EW]\s*\d{2,3}\s*[°度]|北緯|東経)/i;
 
@@ -5304,6 +5531,8 @@ svg.tide .tide-mazume-band {
           map.swell = ch;
         } else if (lbl === "水温") {
           map.temp = ch;
+        } else if (lbl === "気温") {
+          map.air = ch;
         }
       }
     }
@@ -5313,7 +5542,15 @@ svg.tide .tide-mazume-band {
       { key: "period", label: "周期",             value: map.period ? map.period.value : "—", unit: map.period ? map.period.unit : "" },
       { key: "wind",   label: "風",               value: map.wind   ? map.wind.value   : "—", unit: map.wind   ? map.wind.unit   : "" },
       { key: "swell",  label: "うねり",           value: map.swell  ? map.swell.value  : "—", unit: map.swell  ? map.swell.unit  : "" },
-      { key: "temp",   label: "水温",             value: map.temp   ? map.temp.value   : "—", unit: map.temp   ? map.temp.unit   : "" },
+      {
+        key: "temp",
+        label: "水温",
+        value: map.temp ? map.temp.value : "—",
+        unit: map.temp ? map.temp.unit : "",
+        subLabel: "気温",
+        subValue: map.air ? map.air.value : "—",
+        subUnit: map.air ? map.air.unit : ""
+      },
       { key: "sun",    label: "日の出 / 日の入り", sun: map.sun && map.sun.sun ? map.sun.sun : null, value: "—", unit: "" }
     ];
     return { tide: tide, grid: grid };
@@ -5382,6 +5619,42 @@ svg.tide .tide-mazume-band {
     return runs;
   }
 
+  function buildInlineTempRuns(label, value, unit, labelSize, valSize, pal, labelGap) {
+    var sans = (typeof CARD_FONT !== "undefined" && CARD_FONT.sans)
+      ? CARD_FONT.sans
+      : '"Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif';
+    var labelFont = "700 " + labelSize + "px " + sans;
+    var numFont = "900 " + valSize + "px " + sans;
+    var unitFont = "500 " + Math.round(valSize * 0.56) + "px " + sans;
+    var numStroke = Math.max(0.4, +(valSize * 0.016).toFixed(2));
+    var labelDy = -Math.round((valSize - labelSize) * 0.16);
+
+    var runs = [
+      { text: label, font: labelFont, fill: pal.dim, dy: labelDy }
+    ];
+    var val = String(value || "").trim() || "—";
+    if (val === "—") {
+      runs.push({ text: "—", font: "700 " + valSize + "px " + sans, fill: pal.dim, gap: labelGap });
+      return runs;
+    }
+    runs.push({
+      text: val,
+      font: numFont,
+      fill: pal.ink,
+      gap: labelGap,
+      strokeWidth: /\d/.test(val) ? numStroke : 0
+    });
+    if (unit && /\d/.test(val)) {
+      runs.push({
+        text: unit,
+        font: unitFont,
+        fill: pal.dim,
+        gap: Math.round(valSize * 0.14)
+      });
+    }
+    return runs;
+  }
+
   window.cardData = function() {
     var meta = document.getElementById("dateMeta");
     if (!meta) return null;
@@ -5390,6 +5663,7 @@ svg.tide .tide-mazume-band {
 
     var blockedTerms = collectBlockedLocationTerms();
     var rows = [];
+    var hasAirEntry = false;
 
     for (var r = 0; r < rowEls.length; r++) {
       var chipEls = Array.prototype.slice.call(rowEls[r].querySelectorAll(".chip"));
@@ -5435,12 +5709,28 @@ svg.tide .tide-mazume-band {
         unit = norm.unit;
         if (unit === "秒") unit = "s";
 
+        if (label === "気温") hasAirEntry = true;
         row.push({ label: label, value: value, unit: unit });
       }
       if (row.length) rows.push(row);
     }
 
     if (!rows.length) return null;
+
+    if (!hasAirEntry) {
+      try {
+        if (typeof daySeries === "function" && typeof state !== "undefined" && state && state.date) {
+          var sArr = daySeries(state.date);
+          if (Array.isArray(sArr) && sArr.length && typeof selectedChipHour === "function") {
+            var sH = selectedChipHour(sArr);
+            var sRow = (typeof sH === "number" && isFinite(sH) && sArr[sH]) ? sArr[sH] : null;
+            if (sRow && typeof sRow.airTemp === "number" && isFinite(sRow.airTemp)) {
+              rows[rows.length - 1].push({ label: "気温", value: sRow.airTemp.toFixed(1), unit: "℃" });
+            }
+          }
+        }
+      } catch (e) {}
+    }
 
     var titleEl = document.getElementById("dateTitle");
     var dowEl = document.getElementById("dateDow");
@@ -5619,6 +5909,38 @@ svg.tide .tide-mazume-band {
       var cellRight = (cIdx === 2) ? rightEdge : (cellLeft + colW - 16);
       var availW = Math.max(120, cellRight - textX);
       var ry = gridTopY + rIdx * rowH;
+
+      if (cell.key === "temp") {
+        // 2-tier layout within the existing cell frame: upper 水温, lower 気温
+        var topSizes = [34, 32, 30, 28, 26, 24];
+        var topRuns = null;
+        for (var ti = 0; ti < topSizes.length; ti++) {
+          var tr = buildInlineTempRuns(cell.label, cell.value, cell.unit, 21, topSizes[ti], pal, 14);
+          topRuns = tr;
+          if (measureRunsWidth(tr, measure) <= availW) break;
+        }
+        ops.push({
+          t: "runs",
+          x: textX,
+          y: ry + 50,
+          runs: topRuns
+        });
+
+        var botSizes = [30, 28, 26, 24, 22];
+        var botRuns = null;
+        for (var bi = 0; bi < botSizes.length; bi++) {
+          var br = buildInlineTempRuns(cell.subLabel || "気温", cell.subValue, cell.subUnit, 21, botSizes[bi], pal, 14);
+          botRuns = br;
+          if (measureRunsWidth(br, measure) <= availW) break;
+        }
+        ops.push({
+          t: "runs",
+          x: textX,
+          y: ry + 95,
+          runs: botRuns
+        });
+        continue;
+      }
 
       // Upper tier: extra-small muted label
       ops.push({
