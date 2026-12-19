@@ -1725,13 +1725,13 @@ html[data-hatch-view="widget"] .sw-update-bar { display: none; }
               <h2>潮位の推移</h2>
               <span class="scope" id="chartScope"></span>
             </div>
-            <div class="species-switch" role="group" aria-label="釣れる確率の魚種の切り替え" id="speciesSwitch"></div>
+            <div class="species-switch" role="group" aria-label="期待値の魚種の切り替え" id="speciesSwitch"></div>
             <div class="acc-body method-body note" id="accMethodBody" hidden>
               <p>潮位は、近隣の基準港の潮汐推算に適合させた4分潮（M2・S2・K1・O1）の調和モデルで計算した推算値です。公式の基準面を持たない相対値（cm）で、実測値ではありません。</p>
               <p>水戸口河口は河口部の地点として、潮汐波が遅れて届き振幅がやや小さくなる性質を、位相の遅れ（約15分）と振幅の減衰（約8%）としてモデルに組み込んで計算しています。そのため車力漁港とは満干の時刻と潮位がわずかに異なります。</p>
               <p>日の出・日の入りは NOAA の太陽計算による近似値です。</p>
 <p>期待値は釣果の記録をもとに算出し、記録の蓄積に合わせて見直しを続けています。</p>
-<p>波高の表示値は、沖合のモデル値をより岸寄りの条件に合わせて補正した値です。釣れる確率（期待値）の判定には、補正前のモデル値を使っています。</p>
+<p>波高の表示値は、沖合のモデル値をより岸寄りの条件に合わせて補正した値です。期待値の判定には、補正前のモデル値を使っています。</p>
             </div>
             <p class="species-note" id="speciesNote"></p>
             <p class="prob-notice" id="probNotice" hidden></p>
@@ -1743,7 +1743,7 @@ html[data-hatch-view="widget"] .sw-update-bar { display: none; }
               <p class="pb-body" id="probBreakdownBody" hidden></p>
             </div>
             <div class="chart-wrap" id="chartWrap"></div>
-            <div class="legend" aria-label="釣れる確率の凡例">
+            <div class="legend" aria-label="期待値の凡例">
               <div class="legend-group">
                 <span class="lg-item"><span class="ln"></span>潮位（推算）</span>
                 <span class="lg-item"><span class="sw" style="background: var(--slack); border: 1px solid var(--border);"></span>潮止まり前後1時間</span>
@@ -1753,7 +1753,7 @@ html[data-hatch-view="widget"] .sw-update-bar { display: none; }
                 </span>
               </div>
               <div class="legend-group prob-only">
-                <span class="lg-item lg-title">釣れる確率（期待値）</span>
+                <span class="lg-item lg-title">期待値</span>
                 <span class="lg-item"><span class="pln" style="border-top-color: var(--prob-high);"></span>高</span>
                 <span class="lg-item"><span class="pln" style="border-top-color: var(--prob-mid);"></span>やや高</span>
                 <span class="lg-item"><span class="pln" style="border-top-color: var(--prob-low);"></span>中</span>
@@ -1776,19 +1776,19 @@ html[data-hatch-view="widget"] .sw-update-bar { display: none; }
               <div class="r-row" style="margin-top: 4px;">
                 <span class="r-next" id="rNext"></span>
               </div>
-              <div class="r-prob-row" aria-label="その時刻の釣れる確率">
-                <span class="rp-label">釣れる確率</span>
+              <div class="r-prob-row" aria-label="その時刻の期待値">
+                <span class="rp-label">期待値</span>
                 <span id="rProbChips"></span>
               </div>
               <p class="r-hint" id="rHint"></p>
             </div>
             <div class="acc prob-acc">
               <button type="button" class="acc-head acc-head-note" aria-expanded="false" aria-controls="accProbBody">
-                <span class="acc-title-sm">釣れる確率の見方</span>
+                <span class="acc-title-sm">期待値の見方</span>
                 <span class="acc-chev" aria-hidden="true"></span>
               </button>
               <div class="acc-body" id="accProbBody" hidden>
-                <p class="prob-note">線の色は釣れる確率の期待値の段階で、潮止まりからの時間と、マズメ（日の出・日の入りの前後）との重なりを中心に判定しています。昼の潮止まりだけでは赤にはならず、マズメと重なる潮止まりが最も高くなります。時期も見ていて、魚種ごとの対象期間（シーズン）と段下げ、波・風・うねり・流れ・水温の状態による段下げ、前日と直前48時間の雨による段下げがかかります（ヒラメは水温17℃台の時間帯で1段上がります）。シーズン外（対象期間外）の魚種は対象外として、確率の色自体を付けません。大潮の日は期待値が少し上がります。日の出から4時間以内に干潮がある日は、マゴチの期待値が1段下がります。</p>
+                <p class="prob-note">線の色は期待値の段階で、潮止まりからの時間と、マズメ（日の出・日の入りの前後）との重なりを中心に判定しています。昼の潮止まりだけでは赤にはならず、マズメと重なる潮止まりが最も高くなります。時期も見ていて、魚種ごとの対象期間（シーズン）と段下げ、波・風・うねり・流れ・水温の状態による段下げ、前日と直前48時間の雨による段下げがかかります（ヒラメは水温17℃台の時間帯で1段上がります）。シーズン外（対象期間外）の魚種は対象外として、期待値の色自体を付けません。大潮の日は期待値が少し上がります。日の出から4時間以内に干潮がある日は、マゴチの期待値が1段下がります。</p>
               </div>
             </div>
           </section>
@@ -1802,7 +1802,7 @@ html[data-hatch-view="widget"] .sw-update-bar { display: none; }
             <span class="acc-side"><span class="reg">Best Timing</span><span class="acc-chev" aria-hidden="true"></span></span>
           </button>
           <div class="acc-body" id="accBestBody" hidden>
-            <p class="note" style="margin-bottom: 4px;">タイドグラフの釣れる確率の色分けから、段階の高い時間帯を魚種ごとに順に並べています。</p>
+            <p class="note" style="margin-bottom: 4px;">タイドグラフの期待値の色分けから、段階の高い時間帯を魚種ごとに順に並べています。</p>
             <div class="best-grid" id="bestGrid"></div>
           </div>
         </section>
@@ -3293,7 +3293,7 @@ html[data-hatch-view="widget"] .sw-update-bar { display: none; }
       var wWaveDown = stepsFn(w.waveDown, h.wave);
       if (wWaveDown > 0 && isFiniteNum(h.wave)) {
         wDown += wWaveDown;
-        wFactors.push("波：-" + wWaveDown + "（" + pbFmtWave(h.wave) + "m）");
+        wFactors.push("波：-" + wWaveDown + "（判定値 " + pbFmtWave(h.wave) + "m）");
       }
       var wSwellDown = stepsFn(w.swellDown, h.swell);
       if (wSwellDown > 0 && isFiniteNum(h.swell)) {
@@ -3368,7 +3368,7 @@ html[data-hatch-view="widget"] .sw-update-bar { display: none; }
     var waveDown = stepsFn(waveBands, scopeRow.wave);
     if (waveDown > 0 && isFiniteNum(scopeRow.wave)) {
       down += waveDown;
-      factors.push("波：-" + waveDown + "（" + pbFmtWave(scopeRow.wave) + "m）");
+      factors.push("波：-" + waveDown + "（判定値 " + pbFmtWave(scopeRow.wave) + "m）");
     }
 
     // 2. 風（風向別）
@@ -3673,17 +3673,21 @@ html[data-hatch-view="widget"] .sw-update-bar { display: none; }
   var tideUiObs = null;
 
   function rewriteSeasonWording(str) {
-    if (!str || str.indexOf("窓") === -1) return str;
+    if (!str || (str.indexOf("窓") === -1 && str.indexOf("確率") === -1)) return str;
     return str
-      .replace(/([^。、\s]+?)は対象外（季節の窓の外）で、確率の色は付きません。\s*[^。]+?は([^。]+?)から([^。]+?)までが窓の中です。/g, "$1はシーズン外のため、確率の色は付きません（対象期間：$2〜$3）。")
-      .replace(/([^。、\s]+?)は対象外（季節の窓の外）で、確率の色は付きません。\s*[^。]+?は([^。]+?)までが窓の中です。/g, "$1はシーズン外のため、確率の色は付きません（対象期間：〜$2）。")
+      .replace(/([^。、\s]+?)は対象外（季節の窓の外）で、確率の色は付きません。\s*[^。]+?は([^。]+?)から([^。]+?)までが窓の中です。/g, "$1はシーズン外のため、期待値の色は付きません（対象期間：$2〜$3）。")
+      .replace(/([^。、\s]+?)は対象外（季節の窓の外）で、確率の色は付きません。\s*[^。]+?は([^。]+?)までが窓の中です。/g, "$1はシーズン外のため、期待値の色は付きません（対象期間：〜$2）。")
       .replace(/対象外（季節の窓の外）/g, "シーズン外")
       .replace(/朝の窓に干潮による段下げ/g, "朝の干潮（日の出から4時間以内）による段下げ")
       .replace(/([^。]+?)から([^。]+?)までが窓の中です。/g, "対象期間は$1〜$2です。")
       .replace(/([^。]+?)までが窓の中です。/g, "対象期間は〜$1です。")
       .replace(/季節の窓の外/g, "シーズン外")
       .replace(/季節の窓/g, "対象期間（シーズン）")
-      .replace(/窓の中/g, "対象期間内");
+      .replace(/窓の中/g, "対象期間内")
+      .replace(/確率の色は付きません/g, "期待値の色は付きません")
+      .replace(/確率の色が付く/g, "期待値の色が付く")
+      .replace(/全体の確率の色が付きません/g, "全体の期待値の色が付きません")
+      .replace(/^確率(\s+)/, "期待値$1");
   }
 
   function rewriteSeasonNodes(root) {
