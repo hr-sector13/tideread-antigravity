@@ -115,19 +115,30 @@
   .ro-scope.is-sel .ro-dot{ background:#39e07a; }
   .ro-dir{ font-size:27px; font-weight:700; line-height:1.05; }
   .ro-dir sup{ font-size:14px; color:var(--dim); }
-  .ro-big{ font-size:24px; font-weight:700; line-height:1.15; }
+  .ro-big{ font-size:24px; font-weight:700; line-height:1.15; white-space:nowrap; }
+  .ro-unit{ font-size:13px; color:var(--dim); font-weight:500; }
   .ro-line{ font-size:13.5px; color:var(--ink); line-height:1.45; white-space:nowrap; }
   .ro-line .k{ color:var(--dim); font-size:12px; }
   .ro-tag{ display:inline-block; margin-top:3px; font-size:11px; color:var(--acc);
     border:1px solid var(--acc-dim); border-radius:999px; padding:1px 8px; }
 
   /* ---- legend / scale ---- */
-  .bl{ left:10px; bottom:196px; max-width:196px; }
-  #legend{ padding:9px 11px; font-size:11.5px; color:var(--dim); }
+  .bl{ left:10px; bottom:196px; max-width:206px; }
+  #legend{ padding:8px 11px; font-size:11.5px; color:var(--dim); }
   #legend .bar{ height:8px; border-radius:4px; margin:3px 0 1px; }
   #legend .ticks{ display:flex; justify-content:space-between; font-size:10.5px; }
-  #legend .sec{ margin-top:8px; }
-  #legend .src{ margin-top:5px; font-size:10.5px; }
+  #legend .sec{ margin-top:6px; }
+  #legend .src{ margin-top:5px; font-size:10px; line-height:1.38; }
+  #legend .barb-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:2px; align-items:end; text-align:center; margin-top:3px; }
+  #legend .barb-item{ display:flex; flex-direction:column; align-items:center; gap:1px; font-size:10.5px; }
+  #legend .barb-item svg{ width:28px; height:16px; display:block; }
+  #legend .mk-row{ display:flex; align-items:center; gap:8px; margin-top:6px; padding-top:5px;
+    border-top:1px solid rgba(130,200,220,.16); font-size:10.5px; color:var(--dim); white-space:nowrap; }
+  #legend .mk-item{ display:inline-flex; align-items:center; gap:4px; }
+  #legend .mk-home{ width:10px; height:10px; border-radius:50%; border:1.5px solid #fff;
+    background:radial-gradient(circle,#ffb35c 0 42%,transparent 45%); flex:none; }
+  #legend .mk-sel{ width:10px; height:10px; border-radius:50%; border:1.4px solid #39e07a;
+    background:radial-gradient(circle,#39e07a 0 42%,transparent 45%); flex:none; }
   .br{ right:10px; bottom:196px; text-align:center; }
   #scalebar{ font-size:10.5px; color:var(--dim); }
   #scalebar .track{ display:flex; height:5px; border:1px solid rgba(220,240,248,.5); border-top:none; }
@@ -137,9 +148,13 @@
 
   /* ---- home strip + play bar ---- */
   .strip{ left:50%; transform:translateX(-50%); bottom:76px; width:min(700px, calc(100% - 20px)); padding:8px 12px 5px; }
-  .strip-head{ display:flex; justify-content:space-between; align-items:baseline; font-size:12.5px; color:var(--dim); margin-bottom:2px; }
-  .strip-head .vals{ color:var(--ink); font-size:12.5px; }
+  .strip-head{ display:flex; justify-content:space-between; align-items:baseline; gap:6px; flex-wrap:wrap;
+    font-size:12.5px; color:var(--dim); margin-bottom:2px; }
+  .strip-head .vals{ display:inline-flex; align-items:center; gap:9px; flex-wrap:wrap; color:var(--ink); font-size:12.5px; }
   .strip-head .vals b{ font-weight:700; }
+  .strip-head .st-item{ display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+  .strip-head .st-dot{ width:7px; height:7px; border-radius:50%; flex:none; }
+  .strip-head .st-hint{ font-size:10px; color:var(--dim); font-weight:400; }
   #stripCv{ width:100%; height:52px; display:block; }
   .strip-axis{ display:flex; justify-content:space-between; font-size:10.5px; color:var(--dim); }
   .playbar{ left:50%; transform:translateX(-50%); bottom:calc(10px + env(safe-area-inset-bottom));
@@ -167,7 +182,10 @@
     .seg button{ min-height:32px; padding:3px 13px; font-size:13.5px; }
     .seg-sub button{ min-height:28px; padding:2px 9px; font-size:12px; }
     .seg-sub .seg-tag{ font-size:9.5px; padding-right:5px; }
-    .ro-dir{ font-size:22px; } .ro-big{ font-size:19px; }
+    .ro-dir{ font-size:22px; } .ro-big{ font-size:19px; } .ro-unit{ font-size:11.5px; }
+    #legend{ padding:7px 9px; font-size:11px; }
+    .strip-head, .strip-head .vals{ font-size:11.5px; }
+    .strip-head .vals{ gap:7px; }
     .bl,.br{ bottom:206px; }
   }
   @media (max-width:375px){
@@ -252,7 +270,7 @@
 <div class="ui br"><div id="scalebar"></div></div>
 
 <div class="ui panel strip">
-  <div class="strip-head"><span>ホーム地点 ・ 24時間</span><span class="vals" id="stripVals">流速 —　波高 —</span></div>
+  <div class="strip-head"><span>ホーム地点 ・ 24時間</span><span class="vals" id="stripVals"><span class="st-item"><i class="st-dot" style="background:#35e0a0" aria-hidden="true"></i>流速 <b class="num">—</b></span><span class="st-item"><i class="st-dot" style="background:#7cc7e8" aria-hidden="true"></i>波高 <b class="num">—</b></span></span></div>
   <canvas id="stripCv"></canvas>
   <div class="strip-axis num"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
 </div>
@@ -516,15 +534,25 @@ function resize() {
   cv.width = W * DPR; cv.height = H * DPR;
   setupProj(); draw(); drawStrip();
 }
+const D_SUB = 6, D_W = (D_NLON - 1) * D_SUB + 1, D_H = (D_NLAT - 1) * D_SUB + 1;
 const dOff = document.createElement("canvas");
-dOff.width = D_NLON; dOff.height = D_NLAT;
+dOff.width = D_W; dOff.height = D_H;
 (function paintDepth() {
   const g = dOff.getContext("2d"); if (!g) return;
-  const img = g.createImageData(D_NLON, D_NLAT);
-  for (let r = 0; r < D_NLAT; r++) for (let c = 0; c < D_NLON; c++) {
-    const col = depthColor(DEPTH[r * D_NLON + c]);
-    const o = ((D_NLAT - 1 - r) * D_NLON + c) * 4;
-    img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = 255;
+  const img = g.createImageData(D_W, D_H);
+  for (let y = 0; y < D_H; y++) {
+    const fr = (D_H - 1 - y) / D_SUB;
+    const r0 = Math.min(D_NLAT - 2, Math.floor(fr)), tr = fr - r0;
+    const row0 = r0 * D_NLON, row1 = (r0 + 1) * D_NLON;
+    for (let x = 0; x < D_W; x++) {
+      const fc = x / D_SUB;
+      const c0 = Math.min(D_NLON - 2, Math.floor(fc)), tc = fc - c0;
+      const e0 = DEPTH[row0 + c0] * (1 - tc) + DEPTH[row0 + c0 + 1] * tc;
+      const e1 = DEPTH[row1 + c0] * (1 - tc) + DEPTH[row1 + c0 + 1] * tc;
+      const col = depthColor(e0 * (1 - tr) + e1 * tr);
+      const o = (y * D_W + x) * 4;
+      img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = 255;
+    }
   }
   g.putImageData(img, 0, 0);
 })();
@@ -658,6 +686,7 @@ function draw() {
   ctx.fillStyle = "#0a2e44"; ctx.fillRect(0, 0, W, H);
   const tl = xy(D_LAT0 + 1.5, D_LON0), br = xy(D_LAT0, D_LON0 + 1.2);
   ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   ctx.drawImage(dOff, tl[0], tl[1], br[0] - tl[0], br[1] - tl[1]);
   ctx.strokeStyle = "rgba(220,240,248,.05)"; ctx.lineWidth = 1; ctx.beginPath();
   for (let la = 40.2; la <= 41.71; la += 0.3) { const [x1, y1] = xy(la, proj.cx - 2), [x2, y2] = xy(la, proj.cx + 2); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); }
@@ -765,7 +794,7 @@ function updateReadout() {
     const dir = sm ? vecToDir(sm.u, sm.v) : null;
     needle = dir || 0;
     html = scope + '<div class="ro-dir num">' + (dir === null ? "---" : pad3(dir)) + "<sup>°</sup></div>" +
-      '<div class="ro-big num" style="color:' + (sp === null ? "inherit" : rampColor(CUR_RAMP, sp)) + '">' + (sp === null ? "-.--" : sp.toFixed(2)) + "</div>" +
+      '<div class="ro-big num" style="color:' + (sp === null ? "inherit" : rampColor(CUR_RAMP, sp)) + '">' + (sp === null ? "-.--" : sp.toFixed(2)) + ' <span class="ro-unit">km/h</span></div>' +
       '<div class="ro-line">' + dist + "</div>" +
       '<div class="ro-line"><span class="k">水深</span> ' + depthText() + "</div>" + windLine() + tag;
   } else {
@@ -778,7 +807,7 @@ function updateReadout() {
     const sfrom = ssm ? (vecToDir(ssm.u, ssm.v) + 180) % 360 : null;
     needle = from || 0;
     html = scope + '<div class="ro-dir num">' + (from === null ? "---" : pad3(from)) + "<sup>°</sup></div>" +
-      '<div class="ro-big num">' + (h === null ? "-.-" : h.toFixed(1)) + ' <span style="font-size:13px;color:var(--dim)">m</span></div>' +
+      '<div class="ro-big num">' + (h === null ? "-.-" : h.toFixed(1)) + ' <span class="ro-unit">m</span></div>' +
       '<div class="ro-line"><span class="k">周期</span> <span class="num">' + (per === null ? "-.-" : per.toFixed(1)) + " s</span></div>" +
       '<div class="ro-line"><span class="k">うねり</span> <span class="num">' + (sh === null ? "-.-" : sh.toFixed(1)) + " m ・ " + (sfrom === null ? "---" : pad3(sfrom)) + "° ・ " + (sper === null ? "-.-" : sper.toFixed(1)) + " s</span></div>" +
       '<div class="ro-line">' + dist + "</div>" +
@@ -789,18 +818,38 @@ function updateReadout() {
 }
 function buildLegend() {
   let h = '<div>水深 <span style="float:right">m</span></div><div class="bar" style="background:linear-gradient(90deg,#8fd0dd,#4f97b8,#2a628c,#123757)"></div><div class="ticks num"><span>0</span><span>100</span><span>500</span><span>1000+</span></div>';
-  const barbLegend = '<div class="sec">風（矢羽根）<div class="ticks num" style="font-size:11px"><span>凪</span><span>2.5</span><span>5</span><span>10 m/s</span></div></div><div class="src">風: Open-Meteo</div>';
-  if (state.view === "cur" && state.layer === "primary")
-    h += '<div class="sec">流速</div><div class="bar" style="background:linear-gradient(90deg,' + rampCss(CUR_RAMP) + ')"></div><div class="ticks num"><span>0</span><span>1</span><span>2</span><span>3</span></div>';
-  else if (state.layer === "both") {
-    if (state.view === "wave")
-      h += '<div class="sec">波高 <span style="float:right">m</span></div><div class="bar" style="background:linear-gradient(90deg,' + rampCss(WAVE_RAMP) + ')"></div><div class="ticks num"><span>0</span><span>1</span><span>2</span><span>3</span></div>';
-    h += barbLegend;
-  } else if (state.layer === "wind")
-    h += '<div class="sec">風速 <span style="float:right">m/s</span></div><div class="bar" style="background:linear-gradient(90deg,' + rampCss(WIND_RAMP) + ')"></div><div class="ticks num"><span>0</span><span>5</span><span>10</span><span>15</span></div>';
-  else if (state.view === "wave")
-    h += '<div class="sec">波高 <span style="float:right">m</span></div><div class="bar" style="background:linear-gradient(90deg,' + rampCss(WAVE_RAMP) + ')"></div><div class="ticks num"><span>0</span><span>1</span><span>2</span><span>3</span></div><div class="src">太矢印: 波 ・ 細矢印: うねり<br>波: Open-Meteo Marine</div>';
-  h += '<div class="src">水深: ETOPO1 (NOAA)</div>';
+  const curBar = '<div class="sec">流速 <span style="float:right">km/h</span></div><div class="bar" style="background:linear-gradient(90deg,' + rampCss(CUR_RAMP) + ')"></div><div class="ticks num"><span>0</span><span>1</span><span>2</span><span>3+</span></div>';
+  const waveBar = '<div class="sec">波高 <span style="float:right">m</span></div><div class="bar" style="background:linear-gradient(90deg,' + rampCss(WAVE_RAMP) + ')"></div><div class="ticks num"><span>0</span><span>1</span><span>2</span><span>3+</span></div><div class="src">太矢印: 波 ・ 細矢印: うねり</div>';
+  const windBar = '<div class="sec">風速 <span style="float:right">m/s</span></div><div class="bar" style="background:linear-gradient(90deg,' + rampCss(WIND_RAMP) + ')"></div><div class="ticks num"><span>0</span><span>5</span><span>10</span><span>15+</span></div>';
+  const bs = 'rgba(245,239,226,.92)';
+  const barbLegend =
+    '<div class="sec">風（矢羽根）<span style="float:right">m/s</span>' +
+    '<div class="barb-grid num">' +
+      '<div class="barb-item"><svg viewBox="0 0 28 16" aria-hidden="true"><circle cx="14" cy="8" r="3.4" fill="none" stroke="' + bs + '" stroke-width="1.3"/></svg><span>凪</span></div>' +
+      '<div class="barb-item"><svg viewBox="0 0 28 16" aria-hidden="true"><g stroke="' + bs + '" stroke-width="1.3" stroke-linecap="round"><line x1="9" y1="4" x2="26" y2="4"/><line x1="9" y1="4" x2="5.6" y2="8.2"/></g></svg><span>2.5</span></div>' +
+      '<div class="barb-item"><svg viewBox="0 0 28 16" aria-hidden="true"><g stroke="' + bs + '" stroke-width="1.3" stroke-linecap="round"><line x1="9" y1="4" x2="26" y2="4"/><line x1="9" y1="4" x2="2.6" y2="12"/></g></svg><span>5</span></div>' +
+      '<div class="barb-item"><svg viewBox="0 0 28 16" aria-hidden="true"><line x1="9" y1="4" x2="26" y2="4" stroke="' + bs + '" stroke-width="1.3" stroke-linecap="round"/><polygon points="9,4 2.6,12 14.5,4" fill="' + bs + '"/></svg><span>10</span></div>' +
+    '</div></div>';
+  const srcs = [];
+  if (state.layer === "wind") {
+    h += windBar;
+    srcs.push("風: Open-Meteo");
+  } else {
+    if (state.view === "cur") {
+      h += curBar;
+      srcs.push("海流: Open-Meteo Marine");
+    } else {
+      h += waveBar;
+      srcs.push("波: Open-Meteo Marine");
+    }
+    if (state.layer === "both") {
+      h += barbLegend;
+      srcs.push("風: Open-Meteo");
+    }
+  }
+  srcs.push("水深: ETOPO1 (NOAA)");
+  h += '<div class="mk-row"><span class="mk-item"><i class="mk-home" aria-hidden="true"></i>ホーム</span><span class="mk-item"><i class="mk-sel" aria-hidden="true"></i>選択・参照点</span></div>';
+  h += '<div class="src">' + srcs.join("<br>") + '</div>';
   document.getElementById("legend").innerHTML = h;
 }
 /* ホーム地点の系列: データが残っている最寄り格子点（陸で落ちた点は飛ばす。元実装の homeCell 相当） */
@@ -822,8 +871,14 @@ function drawStrip() {
   const csN = cs0 ? sampleUV(cs0, state.t) : null;
   const spN = csN ? Math.hypot(csN.u, csN.v) : null;
   const hN = ws0 ? sample1(ws0.h, state.t) : null;
+  const spTxt = spN === null ? "—" : spN.toFixed(2) + " km/h";
+  const hTxt = hN !== null ? hN.toFixed(1) + " m"
+    : dd0.waveState === "loading" ? "読込中"
+    : dd0.waveState === "idle" ? '— <span class="st-hint">(波で取得)</span>'
+    : "—";
   document.getElementById("stripVals").innerHTML =
-    '流速 <b class="num">' + (spN === null ? "—" : spN.toFixed(2)) + '</b>　波高 <b class="num">' + (hN === null ? "—" : hN.toFixed(1) + " m") + "</b>";
+    '<span class="st-item"><i class="st-dot" style="background:#35e0a0" aria-hidden="true"></i>流速 <b class="num">' + spTxt + '</b></span>' +
+    '<span class="st-item"><i class="st-dot" style="background:#7cc7e8" aria-hidden="true"></i>波高 <b class="num">' + hTxt + "</b></span>";
   if (!c.clientWidth) return;
   const g = c.getContext("2d"); if (!g) return;
   const wpx = c.clientWidth, hpx = 52;
@@ -903,6 +958,7 @@ async function loadDay(date) {
   state.loaded = true;
   playBtn.disabled = false; slider.disabled = false;
   if (!state.sel) selectAt(HOME.lat, HOME.lon, true);
+  if (dd.waveState === "idle") { const cw = cacheLoad(date, "waves"); if (cw) { dd.waves = cw; dd.waveState = "done"; } }
   if (state.view === "wave") ensureWaves();
   if (state.layer !== "primary") ensureWind();
   if (state.wantPlay && !state.playing) setPlaying(true);
