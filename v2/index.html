@@ -326,10 +326,10 @@
          （2026-12-09 本人希望：テーマ切替の下・日付行の右の空きに配置） */
       .date-toprow { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; width: 100%; }
       .date-titles { min-width: 0; max-width: 100%; }
-      .head-tools { display: flex; align-items: center; gap: 8px; flex: none; flex-wrap: wrap; max-width: 100%; }
-      .hour-tools { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+      .head-tools { display: flex; align-items: center; gap: 8px; flex: none; flex-wrap: nowrap; max-width: 100%; }
+      .mazume-tools { display: inline-flex; align-items: center; gap: 4px; flex: none; }
       @media (max-width: 599px) {
-        .head-tools { width: 100%; justify-content: space-between; flex-wrap: nowrap; gap: 6px; }
+        .head-tools { width: 100%; justify-content: flex-start; flex-wrap: nowrap; gap: 6px; }
       }
       /* 切り取りカードの生成ボタン：ステッパーと並ぶ静かな計器ボタン */
       .card-btn {
@@ -346,30 +346,47 @@
         .card-btn:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); }
       }
       .card-btn:active:not(:disabled) { background: var(--surface-2); border-color: var(--line); opacity: 0.86; }
-      /* 日の出（最も近い正時）へ1タップ移動するコンパクトなマズメボタン */
+      /* 朝マズメ（日の出1時間前）／夕マズメ（日の入り1時間前）へ移動する小さなアイコンボタン */
       .mazume-btn {
-        min-height: 44px; padding: 4px 8px;
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 34px; height: 34px; min-height: 34px; padding: 0;
         border: 1px solid var(--border); border-radius: var(--radius-s);
         background: var(--surface); color: var(--ink-2);
-        font-size: 11.5px; font-weight: 700; letter-spacing: 0.03em; line-height: 1;
-        cursor: pointer; white-space: nowrap; flex: none;
+        cursor: pointer; line-height: 1; flex: none;
         transition: background 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out, opacity 110ms ease-out;
       }
-      .mazume-btn[aria-pressed="true"] {
+      .mazume-btn.is-morning { color: var(--sunset); }
+      .mazume-btn.is-evening { color: var(--sunrise); }
+      .mazume-btn .sun-icon-svg {
+        display: block;
+        width: 14.6px;
+        height: 18px;
+        flex: none;
+      }
+      .mazume-btn.is-morning[aria-pressed="true"] {
+        border-color: color-mix(in srgb, var(--sunset) 55%, var(--border));
+        background: color-mix(in srgb, var(--sunset) 10%, var(--surface));
+      }
+      .mazume-btn.is-evening[aria-pressed="true"] {
         border-color: color-mix(in srgb, var(--sunrise) 55%, var(--border));
-        background: color-mix(in srgb, var(--sunrise) 9%, var(--surface));
-        color: var(--sunrise);
+        background: color-mix(in srgb, var(--sunrise) 10%, var(--surface));
       }
       .mazume-btn:disabled { opacity: 0.35; cursor: default; }
       .mazume-btn:disabled:active { background: var(--surface); }
       @media (hover: hover) and (pointer: fine) {
-        .mazume-btn:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); }
-        .mazume-btn[aria-pressed="true"]:hover:not(:disabled) {
-          background: color-mix(in srgb, var(--sunrise) 14%, var(--surface));
-          color: var(--sunrise);
+        .mazume-btn:hover:not(:disabled) { background: var(--surface-2); }
+        .mazume-btn.is-morning[aria-pressed="true"]:hover:not(:disabled) {
+          background: color-mix(in srgb, var(--sunset) 15%, var(--surface));
+        }
+        .mazume-btn.is-evening[aria-pressed="true"]:hover:not(:disabled) {
+          background: color-mix(in srgb, var(--sunrise) 15%, var(--surface));
         }
       }
       .mazume-btn:active:not(:disabled) { background: var(--surface-2); border-color: var(--line); opacity: 0.86; }
+      @media (max-width: 385px) {
+        .head-tools { gap: 4px; }
+        .mazume-btn { width: 32px; height: 32px; min-height: 32px; }
+      }
       /* 時刻ステッパー：日付見出しと一体の計器として読めるよう、
          テーマ切替と同じ細罫セグメントの体裁にする（2026-12-09
          本人希望の洗練）。個別の箱ボタンは廃し、細罫の枠と区切り線
@@ -1834,13 +1851,14 @@ svg.tide .tide-mazume-band {
             </div>
             <div class="head-tools">
               <button class="card-btn" id="cardBtn" type="button">カードを作る</button>
-              <div class="hour-tools">
-                <button class="mazume-btn" id="mazumeBtn" type="button" aria-pressed="false" aria-label="日の出時刻へ移動" title="日の出時刻へ移動">マズメ</button>
-                <div class="hour-stepper" role="group" aria-label="要約チップの時刻の切り替え">
-                  <button class="hour-step-btn" id="hourPrev" type="button" aria-label="時刻を1時間戻す" title="時刻を1時間戻す"><span class="arr">‹</span></button>
-                  <span class="hour-step-val tnum" id="hourStepVal">—</span>
-                  <button class="hour-step-btn" id="hourNext" type="button" aria-label="時刻を1時間進める" title="時刻を1時間進める"><span class="arr">›</span></button>
-                </div>
+              <div class="hour-stepper" role="group" aria-label="要約チップの時刻の切り替え">
+                <button class="hour-step-btn" id="hourPrev" type="button" aria-label="時刻を1時間戻す" title="時刻を1時間戻す"><span class="arr">‹</span></button>
+                <span class="hour-step-val tnum" id="hourStepVal">—</span>
+                <button class="hour-step-btn" id="hourNext" type="button" aria-label="時刻を1時間進める" title="時刻を1時間進める"><span class="arr">›</span></button>
+              </div>
+              <div class="mazume-tools" role="group" aria-label="マズメ時刻へ移動">
+                <button class="mazume-btn is-morning" id="mazumeMorningBtn" type="button" aria-pressed="false" aria-label="朝マズメへ" title="朝マズメへ"><svg class="sun-icon-svg" viewBox="0 0 14.6 18" aria-hidden="true" focusable="false"><path d="M7.3 6A3 3 0 1 0 7.3 12A3 3 0 1 0 7.3 6Z" fill="currentColor"/><path d="M7.3 2.7V4.2M7.3 13.8V15.3M1 9H2.5M12.1 9H13.6M2.9 4.6L3.9 5.6M11.7 4.6L10.7 5.6M2.9 13.4L3.9 12.4M11.7 13.4L10.7 12.4" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button class="mazume-btn is-evening" id="mazumeEveningBtn" type="button" aria-pressed="false" aria-label="夕マズメへ" title="夕マズメへ"><svg class="sun-icon-svg" viewBox="0 0 14.6 18" aria-hidden="true" focusable="false"><path d="M3.5 14A3.8 3.8 0 0 1 11.1 14Z" fill="currentColor"/><path d="M1 14H13.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.3 6.2V8.2M1.7 8.6L3.1 10M12.9 8.6L11.5 10" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               </div>
             </div>
           </div>
@@ -2540,7 +2558,7 @@ svg.tide .tide-mazume-band {
   }
 
   function setControlsLocked(locked) {
-    var ids = ["hourPrev", "hourNext", "mazumeBtn", "cardBtn"];
+    var ids = ["hourPrev", "hourNext", "mazumeMorningBtn", "mazumeEveningBtn", "cardBtn"];
     for (var i = 0; i < ids.length; i++) {
       var el = byId(ids[i]);
       if (!el) continue;
@@ -3186,61 +3204,71 @@ svg.tide .tide-mazume-band {
     return { dir: "flat", glyph: "→", label: "横ばい" };
   }
 
-  function getDisplayedSunriseHour(bundle) {
+  function getDisplayedMazumeHour(kind, bundle) {
     var b = bundle;
     if (b === undefined && state.data && typeof currentBundle === "function") {
       try { b = currentBundle(); } catch (e) { b = null; }
     }
-    var sr = (b && b.input && b.input._sun && b.input._sun.sun0) ? b.input._sun.sun0.sunrise : null;
-    if (isFiniteNum(sr)) {
-      return Math.max(0, Math.min(23, Math.round(sr / 60)));
+    var sun0 = (b && b.input && b.input._sun) ? b.input._sun.sun0 : null;
+    var sunMin = sun0 ? (kind === "evening" ? sun0.sunset : sun0.sunrise) : null;
+    if (isFiniteNum(sunMin)) {
+      return Math.max(0, Math.min(23, Math.round((sunMin - 60) / 60)));
     }
-    var chip = document.querySelector("#dateMeta .sun-up");
-    if (chip) {
-      var m = /(\d{1,2}):(\d{2})/.exec(chip.textContent || "");
-      if (m) {
-        var mins = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
-        return Math.max(0, Math.min(23, Math.round(mins / 60)));
+    var sunChip = document.querySelector("#dateMeta .chip-sun");
+    if (!sunChip) {
+      var iconEl = document.querySelector("#dateMeta .sun-up, #dateMeta .sun-down");
+      if (iconEl && typeof iconEl.closest === "function") sunChip = iconEl.closest(".chip");
+    }
+    if (sunChip) {
+      var bs = sunChip.querySelectorAll("b");
+      var targetB = bs[kind === "evening" ? 1 : 0];
+      if (targetB) {
+        var m = /(\d{1,2}):(\d{2})/.exec(targetB.textContent || "");
+        if (m) {
+          var mins = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+          return Math.max(0, Math.min(23, Math.round((mins - 60) / 60)));
+        }
       }
     }
     return null;
   }
 
   function syncMazumeBtn(bundle) {
-    var btn = byId("mazumeBtn");
-    if (!btn) return;
-    if (btn.getAttribute("data-net-lock") === "1" || !state.data || state.loadError) {
-      btn.disabled = true;
-      btn.setAttribute("aria-pressed", "false");
-      return;
-    }
-    var series = (typeof daySeries === "function") ? daySeries(state.date) : null;
+    var defs = [
+      { id: "mazumeMorningBtn", kind: "morning" },
+      { id: "mazumeEveningBtn", kind: "evening" }
+    ];
+    var series = (state.data && !state.loadError && typeof daySeries === "function") ? daySeries(state.date) : null;
     var hasSeries = Array.isArray(series) && series.length > 0;
-    var srHour = hasSeries ? getDisplayedSunriseHour(bundle) : null;
-    if (!hasSeries || srHour === null || !series[srHour]) {
-      btn.disabled = true;
-      btn.setAttribute("aria-pressed", "false");
-      btn.setAttribute("aria-label", "日の出時刻へ移動");
-      btn.title = "日の出時刻へ移動";
-      return;
+    var curHour = (hasSeries && typeof selectedChipHour === "function") ? selectedChipHour(series) : null;
+    for (var i = 0; i < defs.length; i++) {
+      var btn = byId(defs[i].id);
+      if (!btn) continue;
+      if (btn.getAttribute("data-net-lock") === "1" || !state.data || state.loadError || !hasSeries) {
+        btn.disabled = true;
+        btn.setAttribute("aria-pressed", "false");
+        continue;
+      }
+      var targetHour = getDisplayedMazumeHour(defs[i].kind, bundle);
+      if (targetHour === null || !series[targetHour]) {
+        btn.disabled = true;
+        btn.setAttribute("aria-pressed", "false");
+        continue;
+      }
+      var isActive = isFiniteNum(curHour) && curHour === targetHour;
+      btn.disabled = false;
+      btn.setAttribute("aria-pressed", isActive ? "true" : "false");
     }
-    var curHour = (typeof selectedChipHour === "function") ? selectedChipHour(series) : null;
-    var isActive = isFiniteNum(curHour) && curHour === srHour;
-    btn.disabled = false;
-    btn.setAttribute("aria-pressed", isActive ? "true" : "false");
-    var label = "日の出頃（" + srHour + "時）へ移動";
-    btn.setAttribute("aria-label", label);
-    btn.title = label;
   }
 
-  function jumpToMazumeHour() {
+  function jumpToMazumeHour(kind) {
     if (!state.data || state.loadError) return;
     var series = (typeof daySeries === "function") ? daySeries(state.date) : null;
     if (!Array.isArray(series) || !series.length) return;
     var bundle = (typeof currentBundle === "function") ? currentBundle() : undefined;
-    var srHour = getDisplayedSunriseHour(bundle);
-    if (srHour === null || !series[srHour]) return;
-    state.chipHour = srHour;
+    var targetHour = getDisplayedMazumeHour(kind, bundle);
+    if (targetHour === null || !series[targetHour]) return;
+    state.chipHour = targetHour;
     if (typeof chipHourKey === "function") state.chipHourKey = chipHourKey();
     if (typeof window.renderHeader === "function") window.renderHeader(bundle);
     if (typeof window.renderSea === "function") window.renderSea(bundle);
@@ -5366,11 +5394,19 @@ svg.tide .tide-mazume-band {
     }
   }
 
-  var mazumeBtnEl = byId("mazumeBtn");
-  if (mazumeBtnEl) {
-    mazumeBtnEl.addEventListener("click", function(ev) {
+  var mazumeMorningBtnEl = byId("mazumeMorningBtn");
+  if (mazumeMorningBtnEl) {
+    mazumeMorningBtnEl.addEventListener("click", function(ev) {
       ev.stopPropagation();
-      if (!mazumeBtnEl.disabled) jumpToMazumeHour();
+      if (!mazumeMorningBtnEl.disabled) jumpToMazumeHour("morning");
+    });
+  }
+
+  var mazumeEveningBtnEl = byId("mazumeEveningBtn");
+  if (mazumeEveningBtnEl) {
+    mazumeEveningBtnEl.addEventListener("click", function(ev) {
+      ev.stopPropagation();
+      if (!mazumeEveningBtnEl.disabled) jumpToMazumeHour("evening");
     });
   }
 
