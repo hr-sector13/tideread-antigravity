@@ -27,7 +27,7 @@
  * キャッシュ名にバージョンを持たせ、旧版のキャッシュは activate で掃除する。
  * sw.js 自体を変更したら VERSION を上げること。
  */
-const VERSION = "v2";
+const VERSION = "v3";
 const SHELL_CACHE = "tideread-shell-" + VERSION;
 const DATA_CACHE = "tideread-data-" + VERSION;
 const KEEP_CACHES = [SHELL_CACHE, DATA_CACHE];
@@ -177,6 +177,10 @@ self.addEventListener("fetch", (event) => {
     return; // radar/ drift/ 等のナビゲーションには介入しない
   }
   if (isShellAsset(url)) { handleSwr(event, SHELL_CACHE, false); return; }
-  if (isDataRequest(url)) { handleSwr(event, DATA_CACHE, true); return; }
+  if (isDataRequest(url)) {
+    if (request.cache === "no-store" || request.cache === "reload") return;
+    handleSwr(event, DATA_CACHE, true);
+    return;
+  }
   // それ以外（フォント・タイル・他オリジン等）は素通し
 });
