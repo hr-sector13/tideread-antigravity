@@ -1204,6 +1204,8 @@
       .metric .m-value { font-size: 21px; font-weight: 700; margin-top: 3px; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
       .metric .m-value small { font-size: 12px; color: var(--dim); font-weight: 500; margin-left: 2px; }
       .metric .m-sub { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; overflow-wrap: break-word; }
+      .metric .m-meta { font-size: 11.5px; color: var(--dim); margin-top: 2px; line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; overflow-wrap: break-word; }
+      @media (max-width: 385px) { .metric .m-meta { font-size: 11px; } }
       .metric .m-details { margin-top: 7px; border-top: 1px solid var(--border-soft); padding-top: 6px; font-size: 12px; color: var(--dim); line-height: 1.55; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
       .metric.metric-sun .m-value { font-size: clamp(14.5px, 4.1vw, 19px); white-space: nowrap; letter-spacing: -0.02em; }
       .metric.metric-sun .sun-pair { display: inline-flex; align-items: baseline; white-space: nowrap; }
@@ -1673,6 +1675,7 @@ html[data-hatch-view="widget"] .scroll-top-btn { display: none; }
 .metric,
 .metric .m-value,
 .metric .m-sub,
+.metric .m-meta,
 .metric .m-details,
 .metric .m-tide,
 .m-tide .mt-time,
@@ -3121,6 +3124,19 @@ svg.tide .tide-mazume-band {
     syncMazumeBtn(bundle);
   }
 
+  // Feels-like temperature (humidity is not fetched, so use Wind Chill for T <= 10 C & v >= 1.3 m/s)
+  function computeFeelsLike(airTemp, windSpeedMs) {
+    if (!isFiniteNum(airTemp)) return null;
+    var fl = airTemp;
+    if (airTemp <= 10 && isFiniteNum(windSpeedMs) && windSpeedMs >= 1.3 - 1e-9) {
+      var vKmh = windSpeedMs * 3.6;
+      var vPow = Math.pow(vKmh, 0.16);
+      fl = 13.12 + 0.6215 * airTemp - 11.37 * vPow + 0.3965 * airTemp * vPow;
+    }
+    if (Math.abs(fl) < 0.05) fl = 0;
+    return fl;
+  }
+
   function renderSeaSynced(bundle) {
     if (bundle === undefined && state.data && typeof currentBundle === "function") {
       bundle = currentBundle();
@@ -3245,11 +3261,25 @@ svg.tide .tide-mazume-band {
     var pressVal = (row && isFiniteNum(row.pressure)) ? (Math.round(row.pressure) + "<small>hPa</small>") : "—";
     var pressDetails = hasSeries ? maxMinLine(series, "pressure", "hPa", "最高", "最低", 0) : "";
 
-    // 6. Precipitation probability (selected hour % + selected date total & max)
+    // 6. Precipitation probability (selected hour % + selected date total, past 48h rain & max)
+    var input = (bundle && bundle.input) ? bundle.input : null;
+    var rainInput = input;
+    if (!rainInput && state.data && typeof currentBundle === "function") {
+      try {
+        var rainBundle = currentBundle();
+        if (rainBundle && rainBundle.input) rainInput = rainBundle.input;
+      } catch (e) {}
+    }
+    var rainPrev48 = (rainInput && Array.isArray(rainInput.days) && rainInput.days[0] && isFiniteNum(rainInput.days[0].rainPrev48))
+      ? rainInput.days[0].rainPrev48
+      : null;
     var precipVal = (row && isFiniteNum(row.precipProb))
       ? (Math.round(row.precipProb) + "<small>%</small>")
       : "—<small>%</small>";
     var precipSub = "日合計 —";
+    var precipMeta = isFiniteNum(rainPrev48)
+      ? ('過去48h雨量 <span class="tnum">' + rainPrev48.toFixed(1) + "mm</span>")
+      : "";
     var precipDetails = "";
     if (hasSeries) {
       var pProbMax = null, pAmtMax = null, pSum = 0, pHasAmt = false;
@@ -3273,8 +3303,12 @@ svg.tide .tide-mazume-band {
         (pAmtMax ? ("1時間最大 " + pAmtMax.v.toFixed(1) + "mm・" + pAmtMax.h + "時") : "");
     }
 
-    // 7. Air temp (selected hour + selected date max/min)
+    // 7. Air temp (selected hour + feels-like + selected date max/min)
     var airVal = (row && isFiniteNum(row.airTemp)) ? (row.airTemp.toFixed(1) + "<small>℃</small>") : "—";
+    var feelsVal = row ? computeFeelsLike(row.airTemp, row.windSpeed) : null;
+    var airMeta = isFiniteNum(feelsVal)
+      ? ('体感 <span class="tnum">' + feelsVal.toFixed(1) + "℃</span>")
+      : "";
     var airDetails = hasSeries ? maxMinLine(series, "airTemp", "℃", "最高", "最低", 1) : "";
 
     // 8. Ocean current (selected hour)
@@ -3283,7 +3317,6 @@ svg.tide .tide-mazume-band {
       : "—";
 
     // 9. Daily-unit cards (Tide, Sun, Mean Tide / Deviation)
-    var input = (bundle && bundle.input) ? bundle.input : null;
     var sun0 = (input && input._sun) ? input._sun.sun0 : null;
     var tideCard = null;
     if (input && typeof dayExtrema === "function") {
@@ -3317,8 +3350,8 @@ svg.tide .tide-mazume-band {
       { label: "風", reg: "Wind", trend: windTrend, value: windVal, details: windDetails },
       { label: "水温", reg: "Water", value: sstVal, details: sstDetails },
       { label: "気圧", reg: "Press", value: pressVal, details: pressDetails },
-      { label: "降水確率", reg: "Precip", value: precipVal, sub: precipSub, details: precipDetails },
-      { label: "気温", reg: "Air", value: airVal, details: airDetails },
+      { label: "降水確率", reg: "Precip", value: precipVal, sub: precipSub, meta: precipMeta, details: precipDetails },
+      { label: "気温", reg: "Air", value: airVal, meta: airMeta, details: airDetails },
       { label: "海流", reg: "Current", value: curVal, sub: "この地点の流れ（モデル値）" }
     ];
     if (tideCard) cards.push(tideCard);
@@ -3342,6 +3375,7 @@ svg.tide .tide-mazume-band {
         return '<div class="metric"><div class="m-head"><span class="m-label">' + c.label +
           trendHtml + '</span><span class="reg">' + c.reg + "</span></div>" + bodyHtml +
           (c.sub ? '<div class="m-sub">' + c.sub + "</div>" : "") +
+          (c.meta ? '<div class="m-meta">' + c.meta + "</div>" : "") +
           (c.details ? '<div class="m-details">' + c.details + "</div>" : "") +
           "</div>";
       }).join("");
