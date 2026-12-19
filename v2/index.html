@@ -585,6 +585,11 @@
         font-size: 13px; font-weight: 700;
         border-color: rgba(214, 118, 8, 0.45);
       }
+      @media (max-width: 420px) {
+        .danger-alert.is-danger {
+          font-size: 13.5px; letter-spacing: 0;
+        }
+      }
 
       /* ---- desktop date nav (top) ---- */
       .datenav-top { display: none; }
@@ -3104,7 +3109,7 @@ html[data-hatch-view="widget"] .sw-update-bar { display: none; }
 
     if (row.wave >= DANGER_WAVE_THRESHOLD) {
       el.className = "danger-alert is-danger";
-      el.textContent = "危険：波高 " + row.wave.toFixed(2) + "m（" + displayHour + "時）— 立ち込みは控えてください";
+      el.textContent = "危険 波高" + row.wave.toFixed(2) + "m(" + displayHour + "時) 立ち込みは控えて";
       el.hidden = false;
       return;
     }
