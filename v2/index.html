@@ -327,8 +327,9 @@
       .date-toprow { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; width: 100%; }
       .date-titles { min-width: 0; max-width: 100%; }
       .head-tools { display: flex; align-items: center; gap: 8px; flex: none; flex-wrap: wrap; max-width: 100%; }
+      .hour-tools { display: inline-flex; align-items: center; gap: 6px; flex: none; }
       @media (max-width: 599px) {
-        .head-tools { width: 100%; justify-content: space-between; }
+        .head-tools { width: 100%; justify-content: space-between; flex-wrap: nowrap; gap: 6px; }
       }
       /* 切り取りカードの生成ボタン：ステッパーと並ぶ静かな計器ボタン */
       .card-btn {
@@ -336,7 +337,7 @@
         border: 1px solid var(--border); border-radius: var(--radius-s);
         background: var(--surface); color: var(--ink-2);
         font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
-        cursor: pointer; white-space: nowrap;
+        cursor: pointer; white-space: nowrap; flex: none;
         transition: background 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out, opacity 110ms ease-out;
       }
       .card-btn:disabled { opacity: 0.35; cursor: default; }
@@ -345,6 +346,30 @@
         .card-btn:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); }
       }
       .card-btn:active:not(:disabled) { background: var(--surface-2); border-color: var(--line); opacity: 0.86; }
+      /* 日の出（最も近い正時）へ1タップ移動するコンパクトなマズメボタン */
+      .mazume-btn {
+        min-height: 44px; padding: 4px 8px;
+        border: 1px solid var(--border); border-radius: var(--radius-s);
+        background: var(--surface); color: var(--ink-2);
+        font-size: 11.5px; font-weight: 700; letter-spacing: 0.03em; line-height: 1;
+        cursor: pointer; white-space: nowrap; flex: none;
+        transition: background 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out, opacity 110ms ease-out;
+      }
+      .mazume-btn[aria-pressed="true"] {
+        border-color: color-mix(in srgb, var(--sunrise) 55%, var(--border));
+        background: color-mix(in srgb, var(--sunrise) 9%, var(--surface));
+        color: var(--sunrise);
+      }
+      .mazume-btn:disabled { opacity: 0.35; cursor: default; }
+      .mazume-btn:disabled:active { background: var(--surface); }
+      @media (hover: hover) and (pointer: fine) {
+        .mazume-btn:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); }
+        .mazume-btn[aria-pressed="true"]:hover:not(:disabled) {
+          background: color-mix(in srgb, var(--sunrise) 14%, var(--surface));
+          color: var(--sunrise);
+        }
+      }
+      .mazume-btn:active:not(:disabled) { background: var(--surface-2); border-color: var(--line); opacity: 0.86; }
       /* 時刻ステッパー：日付見出しと一体の計器として読めるよう、
          テーマ切替と同じ細罫セグメントの体裁にする（2026-12-09
          本人希望の洗練）。個別の箱ボタンは廃し、細罫の枠と区切り線
@@ -1124,6 +1149,13 @@
         text-anchor: middle;
         font-variant-numeric: tabular-nums;
       }
+      .wave-gauge-svg .wg-trend {
+        font-family: var(--font-sans);
+        font-size: 10px;
+        font-weight: 600;
+        fill: var(--dim);
+      }
+      .wave-gauge-svg .wg-trend.is-flat { opacity: 0.72; }
       .wave-gauge-svg .wg-scale {
         font-family: var(--font-sans);
         font-size: 9.5px;
@@ -1159,6 +1191,16 @@
       @media (max-width: 385px) { .metric { padding: 9px 10px 10px; } }
       .metric .m-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; min-width: 0; }
       .metric .m-label { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+      .trend-arr {
+        display: inline-block;
+        margin-left: 4px;
+        font-size: 10.5px;
+        font-weight: 600;
+        line-height: 1;
+        color: var(--dim);
+        vertical-align: 0.04em;
+      }
+      .trend-arr.is-flat { opacity: 0.72; }
       .metric .m-value { font-size: 21px; font-weight: 700; margin-top: 3px; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
       .metric .m-value small { font-size: 12px; color: var(--dim); font-weight: 500; margin-left: 2px; }
       .metric .m-sub { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; overflow-wrap: break-word; }
@@ -1565,6 +1607,48 @@ html[data-hatch-view="widget"] .sw-update-bar { display: none; }
   .sw-update-bar { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 }
 
+/* ===== 画面右下の小さめ半透明「↑」トップ復帰ボタン（300px以上スクロールで表示） ===== */
+.scroll-top-btn {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  z-index: 25;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 74%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: var(--ink-2);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.84;
+  box-shadow: 0 2px 8px rgba(16, 34, 45, 0.12);
+  transition: opacity 140ms ease-out, background 120ms ease-out, color 120ms ease-out;
+}
+.scroll-top-btn[hidden] { display: none; }
+html[data-hatch-view="widget"] .scroll-top-btn { display: none; }
+:root[data-theme="dark"] .scroll-top-btn {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.36);
+}
+@media (hover: hover) and (pointer: fine) {
+  .scroll-top-btn:hover { opacity: 1; background: var(--surface); color: var(--ink); }
+}
+.scroll-top-btn:active { opacity: 1; background: var(--surface-2); color: var(--ink); }
+@media (min-width: 900px) {
+  .scroll-top-btn {
+    right: max(18px, env(safe-area-inset-right, 0px));
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 /* ===== tabular-nums across all numeric displays & mazume shading bands ===== */
 .date-title,
 .hour-step-val,
@@ -1683,10 +1767,13 @@ svg.tide .tide-mazume-band {
             </div>
             <div class="head-tools">
               <button class="card-btn" id="cardBtn" type="button">カードを作る</button>
-              <div class="hour-stepper" role="group" aria-label="要約チップの時刻の切り替え">
-                <button class="hour-step-btn" id="hourPrev" type="button" aria-label="時刻を1時間戻す" title="時刻を1時間戻す"><span class="arr">‹</span></button>
-                <span class="hour-step-val tnum" id="hourStepVal">—</span>
-                <button class="hour-step-btn" id="hourNext" type="button" aria-label="時刻を1時間進める" title="時刻を1時間進める"><span class="arr">›</span></button>
+              <div class="hour-tools">
+                <button class="mazume-btn" id="mazumeBtn" type="button" aria-pressed="false" aria-label="日の出時刻へ移動" title="日の出時刻へ移動">マズメ</button>
+                <div class="hour-stepper" role="group" aria-label="要約チップの時刻の切り替え">
+                  <button class="hour-step-btn" id="hourPrev" type="button" aria-label="時刻を1時間戻す" title="時刻を1時間戻す"><span class="arr">‹</span></button>
+                  <span class="hour-step-val tnum" id="hourStepVal">—</span>
+                  <button class="hour-step-btn" id="hourNext" type="button" aria-label="時刻を1時間進める" title="時刻を1時間進める"><span class="arr">›</span></button>
+                </div>
               </div>
             </div>
           </div>
@@ -1932,6 +2019,7 @@ svg.tide .tide-mazume-band {
       <button class="today-btn" id="todayBtn" type="button">今日</button>
       <button class="step-btn" id="nextBtn" type="button" aria-label="翌日"><span class="arr">›</span></button>
     </nav>
+    <button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="最上部へ戻る" title="最上部へ戻る" hidden>↑</button>
 
     <div class="info-modal" id="infoModal" hidden>
       <div class="info-sheet" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
@@ -2380,7 +2468,7 @@ svg.tide .tide-mazume-band {
   }
 
   function setControlsLocked(locked) {
-    var ids = ["hourPrev", "hourNext", "cardBtn"];
+    var ids = ["hourPrev", "hourNext", "mazumeBtn", "cardBtn"];
     for (var i = 0; i < ids.length; i++) {
       var el = byId(ids[i]);
       if (!el) continue;
@@ -2594,7 +2682,7 @@ svg.tide .tide-mazume-band {
     return "normal";
   }
 
-  function buildMarineWaveGaugeSvg(numText, numVal, timeText, scaleText) {
+  function buildMarineWaveGaugeSvg(numText, numVal, timeText, scaleText, waveTrend) {
     var cx = 100;
     var cy = 100;
     var startDeg = 150;   // 8 o'clock (0m)
@@ -2674,11 +2762,19 @@ svg.tide .tide-mazume-band {
       '</text>'
     );
 
-    // Lower open-arch caption area: existing time label + full-scale label
+    // Lower open-arch caption area: existing time label + subtle 3h trend arrow + full-scale label
     if (timeText) {
-      parts.push('<text class="wg-time" x="' + cx + '" y="149">' + escHtml(timeText) + '</text>');
+      parts.push(
+        '<text class="wg-time" x="' + cx + '" y="149">' +
+        escHtml(timeText) +
+        (waveTrend ? '<tspan class="wg-trend is-' + escHtml(waveTrend.dir) + '" dx="4">' + escHtml(waveTrend.glyph) + '</tspan>' : '') +
+        '</text>'
+      );
       parts.push('<text class="wg-scale" x="' + cx + '" y="166">' + escHtml(scaleText) + '</text>');
     } else {
+      if (waveTrend) {
+        parts.push('<text class="wg-trend is-' + escHtml(waveTrend.dir) + '" x="' + cx + '" y="143" text-anchor="middle">' + escHtml(waveTrend.glyph) + '</text>');
+      }
       parts.push('<text class="wg-scale" x="' + cx + '" y="157">' + escHtml(scaleText) + '</text>');
     }
 
@@ -2721,10 +2817,13 @@ svg.tide .tide-mazume-band {
         if (!numText) numText = "—";
         var numVal = /^-?\d+(?:\.\d+)?$/.test(numText) ? parseFloat(numText) : NaN;
         var timeText = capEl ? (capEl.textContent || "").trim() : "";
+        var waveTrend = (gw.dataset.waveTrend && gw.dataset.waveTrendGlyph)
+          ? { dir: gw.dataset.waveTrend, glyph: gw.dataset.waveTrendGlyph }
+          : null;
 
         gw.innerHTML =
           '<div class="gauge-dial">' +
-          buildMarineWaveGaugeSvg(numText, numVal, timeText, scaleText) +
+          buildMarineWaveGaugeSvg(numText, numVal, timeText, scaleText, waveTrend) +
           '</div>';
       }
     }
@@ -2934,6 +3033,94 @@ svg.tide .tide-mazume-band {
     condBody.insertBefore(div, condBody.firstChild);
   }
 
+  // 3時間後目安トレンドの閾値（判定ではなく傾向の目安表示用）
+  var WAVE_TREND_THRESHOLD = 0.15; // m
+  var WIND_TREND_THRESHOLD = 1.5;  // m/s
+  var TREND_HORIZON_HOURS = 3;
+
+  function computeMetricTrend(series, nextSeries, selH, key, threshold) {
+    if (!Array.isArray(series) || !isFiniteNum(selH)) return null;
+    var curRow = series[selH];
+    if (!curRow || !isFiniteNum(curRow[key])) return null;
+    var futureVal = null;
+    for (var off = TREND_HORIZON_HOURS; off >= 2; off--) {
+      var h = selH + off;
+      var targetRow = (h < 24)
+        ? series[h]
+        : (Array.isArray(nextSeries) ? nextSeries[h - 24] : null);
+      if (targetRow && isFiniteNum(targetRow[key])) {
+        futureVal = targetRow[key];
+        break;
+      }
+    }
+    if (!isFiniteNum(futureVal)) return null;
+    var diff = Math.round((futureVal - curRow[key]) * 10000) / 10000;
+    if (diff >= threshold) return { dir: "up", glyph: "↗", label: "上昇" };
+    if (diff <= -threshold) return { dir: "down", glyph: "↘", label: "低下" };
+    return { dir: "flat", glyph: "→", label: "横ばい" };
+  }
+
+  function getDisplayedSunriseHour(bundle) {
+    var b = bundle;
+    if (b === undefined && state.data && typeof currentBundle === "function") {
+      try { b = currentBundle(); } catch (e) { b = null; }
+    }
+    var sr = (b && b.input && b.input._sun && b.input._sun.sun0) ? b.input._sun.sun0.sunrise : null;
+    if (isFiniteNum(sr)) {
+      return Math.max(0, Math.min(23, Math.round(sr / 60)));
+    }
+    var chip = document.querySelector("#dateMeta .sun-up");
+    if (chip) {
+      var m = /(\d{1,2}):(\d{2})/.exec(chip.textContent || "");
+      if (m) {
+        var mins = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+        return Math.max(0, Math.min(23, Math.round(mins / 60)));
+      }
+    }
+    return null;
+  }
+
+  function syncMazumeBtn(bundle) {
+    var btn = byId("mazumeBtn");
+    if (!btn) return;
+    if (btn.getAttribute("data-net-lock") === "1" || !state.data || state.loadError) {
+      btn.disabled = true;
+      btn.setAttribute("aria-pressed", "false");
+      return;
+    }
+    var series = (typeof daySeries === "function") ? daySeries(state.date) : null;
+    var hasSeries = Array.isArray(series) && series.length > 0;
+    var srHour = hasSeries ? getDisplayedSunriseHour(bundle) : null;
+    if (!hasSeries || srHour === null || !series[srHour]) {
+      btn.disabled = true;
+      btn.setAttribute("aria-pressed", "false");
+      btn.setAttribute("aria-label", "日の出時刻へ移動");
+      btn.title = "日の出時刻へ移動";
+      return;
+    }
+    var curHour = (typeof selectedChipHour === "function") ? selectedChipHour(series) : null;
+    var isActive = isFiniteNum(curHour) && curHour === srHour;
+    btn.disabled = false;
+    btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+    var label = "日の出頃（" + srHour + "時）へ移動";
+    btn.setAttribute("aria-label", label);
+    btn.title = label;
+  }
+
+  function jumpToMazumeHour() {
+    if (!state.data || state.loadError) return;
+    var series = (typeof daySeries === "function") ? daySeries(state.date) : null;
+    if (!Array.isArray(series) || !series.length) return;
+    var bundle = (typeof currentBundle === "function") ? currentBundle() : undefined;
+    var srHour = getDisplayedSunriseHour(bundle);
+    if (srHour === null || !series[srHour]) return;
+    state.chipHour = srHour;
+    if (typeof chipHourKey === "function") state.chipHourKey = chipHourKey();
+    if (typeof window.renderHeader === "function") window.renderHeader(bundle);
+    if (typeof window.renderSea === "function") window.renderSea(bundle);
+    syncMazumeBtn(bundle);
+  }
+
   function renderSeaSynced(bundle) {
     if (bundle === undefined && state.data && typeof currentBundle === "function") {
       bundle = currentBundle();
@@ -2944,6 +3131,7 @@ svg.tide .tide-mazume-band {
 
     if (state.loadError || !state.data) {
       updateSeaTargetTime(null, null, false);
+      syncMazumeBtn(null);
       if (condStatus) condStatus.textContent = getErrorMessage();
       if (condBody) condBody.hidden = true;
       return;
@@ -2953,6 +3141,14 @@ svg.tide .tide-mazume-band {
     var hasSeries = Array.isArray(series) && series.length > 0;
     var selH = (hasSeries && typeof selectedChipHour === "function") ? selectedChipHour(series) : null;
     var row = (hasSeries && isFiniteNum(selH) && series[selH]) ? series[selH] : null;
+    var nextSeries = (hasSeries && isFiniteNum(selH) && selH + TREND_HORIZON_HOURS >= 24 &&
+      typeof DATALIB !== "undefined" && DATALIB && typeof DATALIB.shiftDate === "function")
+      ? daySeries(DATALIB.shiftDate(state.date, 1))
+      : null;
+    var waveTrend = computeMetricTrend(series, nextSeries, selH, "wave", WAVE_TREND_THRESHOLD);
+    var windTrend = computeMetricTrend(series, nextSeries, selH, "windSpeed", WIND_TREND_THRESHOLD);
+
+    syncMazumeBtn(bundle);
 
     var seaOnly = (typeof isSeaOnly === "function") ? isSeaOnly() : (state.spot !== "base" && state.spot !== "mouth");
     var spotHtml = escHtml(spotName) + (seaOnly ? '<span class="sea-only-tag">海況のみ</span>' : "");
@@ -2979,12 +3175,22 @@ svg.tide .tide-mazume-band {
       var gSvg = (waveVal !== null && typeof gaugeSvg === "function")
         ? gaugeSvg(waveVal)
         : '<svg aria-hidden="true"><text>フルスケール 5m</text></svg>';
+      if (waveTrend) {
+        gw.dataset.waveTrend = waveTrend.dir;
+        gw.dataset.waveTrendGlyph = waveTrend.glyph;
+      } else {
+        delete gw.dataset.waveTrend;
+        delete gw.dataset.waveTrendGlyph;
+      }
       gw.innerHTML =
         gSvg +
         '<div class="gauge-center"><div class="reg">Wave</div><div class="g-value">' +
         (waveVal !== null ? waveVal.toFixed(2) + "<small>m</small>" : "—") +
         '</div><div class="g-cap">' + escHtml(gCap) + "</div></div>";
-      gw.setAttribute("aria-label", "波高ゲージ " + (waveVal !== null ? waveVal.toFixed(2) + "メートル" : "データなし"));
+      gw.setAttribute("aria-label",
+        "波高ゲージ " + (waveVal !== null ? waveVal.toFixed(2) + "メートル" : "データなし") +
+        (waveTrend ? "（今後約3時間の目安：" + waveTrend.label + "）" : "")
+      );
     }
 
     // 2. Swell (selected date & hour)
@@ -3108,7 +3314,7 @@ svg.tide .tide-mazume-band {
     }
 
     var cards = [
-      { label: "風", reg: "Wind", value: windVal, details: windDetails },
+      { label: "風", reg: "Wind", trend: windTrend, value: windVal, details: windDetails },
       { label: "水温", reg: "Water", value: sstVal, details: sstDetails },
       { label: "気圧", reg: "Press", value: pressVal, details: pressDetails },
       { label: "降水確率", reg: "Precip", value: precipVal, sub: precipSub, details: precipDetails },
@@ -3128,8 +3334,13 @@ svg.tide .tide-mazume-band {
                 t.time + '</span><span class="mt-h tnum">' + t.h + '</span></div>';
             }).join("") : '<div class="m-value">—</div>') + "</div>")
           : ('<div class="m-value">' + c.value + "</div>");
+        var trendHtml = c.trend
+          ? ('<span class="trend-arr is-' + escHtml(c.trend.dir) + '" title="今後約3時間の目安：' +
+            escHtml(c.trend.label) + '" aria-label="今後約3時間の目安：' +
+            escHtml(c.trend.label) + '">' + escHtml(c.trend.glyph) + "</span>")
+          : "";
         return '<div class="metric"><div class="m-head"><span class="m-label">' + c.label +
-          '</span><span class="reg">' + c.reg + "</span></div>" + bodyHtml +
+          trendHtml + '</span><span class="reg">' + c.reg + "</span></div>" + bodyHtml +
           (c.sub ? '<div class="m-sub">' + c.sub + "</div>" : "") +
           (c.details ? '<div class="m-details">' + c.details + "</div>" : "") +
           "</div>";
@@ -4009,6 +4220,7 @@ svg.tide .tide-mazume-band {
     window.renderHeader = function() {
       if (isInitialLoading && !state.data && !state.loadError) {
         syncDateFallback();
+        syncMazumeBtn(null);
         return;
       }
       try {
@@ -4016,6 +4228,7 @@ svg.tide .tide-mazume-band {
       } catch (e) {
         syncDateFallback();
       }
+      syncMazumeBtn(arguments[0]);
       sanitizeDom();
     };
   }
@@ -4239,6 +4452,14 @@ svg.tide .tide-mazume-band {
       polishHourlyList();
       runTideUiPolish();
     }
+  }
+
+  var mazumeBtnEl = byId("mazumeBtn");
+  if (mazumeBtnEl) {
+    mazumeBtnEl.addEventListener("click", function(ev) {
+      ev.stopPropagation();
+      if (!mazumeBtnEl.disabled) jumpToMazumeHour();
+    });
   }
 
   document.addEventListener("click", function(ev) {
@@ -5069,6 +5290,22 @@ svg.tide .tide-mazume-band {
       });
     }).catch(function(){});
   });
+})();</script>
+<script>(function(){
+  var btn = document.getElementById("scrollTopBtn");
+  if (!btn) return;
+  function update() {
+    var y = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+    btn.hidden = y < 300;
+  }
+  window.addEventListener("scroll", update, { passive: true });
+  btn.addEventListener("click", function(ev) {
+    ev.stopPropagation();
+    var reduced = typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+  });
+  update();
 })();</script>
 </body>
 </html>
