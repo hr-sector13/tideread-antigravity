@@ -864,8 +864,17 @@
       .tier-tag.t-low { background: var(--prob-low); color: #241a00; }
       .tier-tag.t-minor { background: var(--prob-minor); color: #1d2a31; }
 
-      .cond-status { font-size: 13px; color: var(--ink-2); margin: 0 0 10px; line-height: 1.65; overflow-wrap: break-word; }
+      .cond-status { font-size: 12.5px; color: var(--ink-2); margin: 0 0 10px; line-height: 1.55; overflow-wrap: break-word; overflow-x: clip; }
       .cond-status:empty { display: none; }
+      .cond-status-list { display: flex; flex-wrap: wrap; align-items: baseline; row-gap: 2px; margin-left: -0.85em; }
+      .cond-status-list .cond-seg { display: inline-flex; align-items: baseline; white-space: nowrap; max-width: 100%; }
+      .cond-status-list .cond-seg.is-wrap { white-space: normal; }
+      .cond-status-list .cond-seg::before {
+        content: "・"; display: inline-block; width: 0.85em; text-align: center;
+        color: var(--dim); flex: none;
+      }
+      .cond-status-list .sea-only-tag { margin-left: 5px; }
+      .cond-status-list .inline-retry-btn { margin-left: 8px; }
       .cond-error { font-size: 14px; color: var(--ink); line-height: 1.65; overflow-wrap: break-word; }
       .cond-error p { margin: 0 0 6px; }
       .cond-error p:last-child { margin-bottom: 0; }
@@ -989,6 +998,17 @@
       .metric .m-value small { font-size: 12px; color: var(--dim); font-weight: 500; margin-left: 2px; }
       .metric .m-sub { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; overflow-wrap: break-word; }
       .metric .m-details { margin-top: 7px; border-top: 1px solid var(--border-soft); padding-top: 6px; font-size: 12px; color: var(--dim); line-height: 1.55; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+      .metric.metric-sun .m-value { font-size: clamp(14.5px, 4.1vw, 19px); white-space: nowrap; letter-spacing: -0.02em; }
+      .metric.metric-sun .sun-pair { display: inline-flex; align-items: baseline; white-space: nowrap; }
+      .metric.metric-sun .sun-sep { color: var(--dim); font-weight: 500; margin: 0 0.16em; }
+      @media (max-width: 385px) {
+        .metric.metric-sun .m-value { font-size: 14.5px; letter-spacing: -0.03em; }
+        .metric.metric-sun .sun-sep { margin: 0 0.12em; }
+      }
+      @media (min-width: 700px) {
+        .metric.metric-sun .m-value { font-size: 19px; letter-spacing: -0.01em; }
+        .metric.metric-sun .sun-sep { margin: 0 0.2em; }
+      }
       .metric.metric-tide-ref { grid-column: 1 / -1; padding: 8px 12px 9px; }
       .metric-tide-ref .m-tide-ref-body {
         display: flex; flex-wrap: wrap; align-items: baseline;
@@ -1239,12 +1259,27 @@
          - Wind / current / swell get a direction arrow pointing the way
            the air / water / swell travels.
          - Wind gets a plain-language note: （追い風）/（向かい風）/（横風）. */
-      .dir-arrow { display: inline-block; font-size: 0.72em; margin-right: 0.3em; line-height: 1; }
-      .sw-sub .dir-arrow { font-size: 0.9em; }
+      .dir-arrow {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 0.92em; height: 0.92em; font-size: 0.72em;
+        margin-right: 0.28em; line-height: 1; vertical-align: -0.06em;
+        transform-origin: center; flex: none;
+      }
+      .dir-arrow svg { display: block; width: 100%; height: 100%; }
+      .sw-sub .dir-arrow { font-size: 0.95em; margin-right: 0; vertical-align: 0; }
       .wind-note { display: inline-block; font-size: 0.48em; margin-left: 0.35em; opacity: 0.88; white-space: nowrap; }
       .h-note { font-size: 11px; margin-left: 0.2em; }
-      .morning-brief { font-size: 15px; font-weight: 600; line-height: 1.65; padding: 10px 12px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: var(--radius-s); background: var(--surface-2); }
-      .morning-brief .mb-diff { font-weight: 500; opacity: 0.85; }
+      .morning-brief {
+        font-size: 15px; font-weight: 600; line-height: 1.65;
+        padding: 10px 12px; margin-bottom: 10px;
+        border: 1px solid var(--border); border-radius: var(--radius-s);
+        background: var(--surface-2); color: var(--ink);
+        word-break: normal; word-break: auto-phrase;
+        overflow-wrap: break-word; line-break: strict;
+        font-variant-numeric: tabular-nums;
+      }
+      .morning-brief .mb-diff { font-weight: 500; color: var(--ink-2); opacity: 1; }
+      .morning-brief .mb-nw { display: inline-block; white-space: nowrap; }
 
 /* ===== rebuild (stage 2): sea panel sits under the spot tabs ===== */
 section.panel[aria-label="海況パネル"] { margin-top: 7px; }
@@ -2065,10 +2100,10 @@ section.panel[aria-label="海況パネル"] { margin-top: 7px; }
       el.dataset.baseStatusHtml = base;
     }
     var html = base;
-    html = html.replace(
-      /モデル値（Open-Meteo）/,
-      '<span class="sea-nw">モデル値（Open-Meteo）</span>'
-    );
+    html = html
+      .replace(/モデル値（Open-Meteo）/g, "Open-Meteoモデル値")
+      .replace(/各項目の値は選択した時間帯（(\d{2}:00)）の値です/g, "選択時刻（$1）の値")
+      .replace(/各項目の値はその日の最大波高の時間帯（(\d{2}:00)）の値です/g, "最大波高時（$1）の値");
     var isOffline = isOfflineNow();
     if (isOffline) {
       if (html.indexOf(OFFLINE_SUFFIX) === -1) html += OFFLINE_SUFFIX;
@@ -2107,16 +2142,61 @@ section.panel[aria-label="海況パネル"] { margin-top: 7px; }
       );
     }
 
+    var rawParts = html.split(/\s*・\s*/);
+    var segs = [];
+    for (var i = 0; i < rawParts.length; i++) {
+      var seg = rawParts[i].trim();
+      if (!seg) continue;
+      var wrapCls = (seg.indexOf("オフライン") !== -1 || seg.indexOf("ありません") !== -1) ? " cond-seg is-wrap" : " cond-seg";
+      segs.push('<span class="' + wrapCls.trim() + '">' + seg + '</span>');
+    }
+    var out = '<span class="cond-status-list">' + segs.join("");
     if (isOffline || isStale) {
-      html += makeRetryBtnHtml();
+      out += makeRetryBtnHtml();
     }
     if (retryNote) {
-      html += '<span class="retry-feedback">' + escHtml(retryNote) + '</span>';
+      out += '<span class="retry-feedback">' + escHtml(retryNote) + '</span>';
     }
-    el.innerHTML = html;
+    out += '</span>';
+    el.innerHTML = out;
+  }
+
+  var DIR_ARROW_SVG = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1L10.3 10.7L6 8.3L1.7 10.7Z" fill="currentColor"/></svg>';
+
+  function formatBriefText(text) {
+    var normalized = String(text || "").replace(
+      /([+−\-±]?\d+(?:\.\d+)?)\s+(m\/s|km\/h|hPa|mm|℃|m|s|%)/g,
+      "$1$2"
+    );
+    return escHtml(normalized).replace(
+      /(（[0-9–\-]+時）|(?:波|水温|最大)\s+[+−\-±]?\d+(?:\.\d+)?(?:m\/s|km\/h|hPa|mm|℃|m|s|%)|[+−\-±]?\d+(?:\.\d+)?(?:m\/s|km\/h|hPa|mm|℃|m|s|%)|追い風|向かい風|横風|昨日朝と比べて)/g,
+      '<span class="mb-nw">$1</span>'
+    );
+  }
+
+  function polishMorningBrief() {
+    var brief = byId("morningBrief");
+    if (!brief || brief.dataset.polished === "1") return;
+    var diffEl = brief.querySelector(".mb-diff");
+    var diffText = diffEl ? (diffEl.textContent || "") : "";
+    var leadText = "";
+    for (var i = 0; i < brief.childNodes.length; i++) {
+      if (brief.childNodes[i].nodeType === 3) {
+        leadText += brief.childNodes[i].nodeValue || "";
+      }
+    }
+    var html = formatBriefText(leadText);
+    if (diffText) {
+      html += '<span class="mb-diff">' + formatBriefText(diffText) + '</span>';
+    }
+    brief.innerHTML = html;
+    brief.dataset.polished = "1";
   }
 
   function polishSeaConditions() {
+    // 0. Morning brief: unify unit spacing with cards and soften awkward mid-word wraps
+    polishMorningBrief();
+
     // 1. Wave gauge: move "フルスケール 5m" out of SVG arc/tick collision into a crisp caption below the dial
     var gw = byId("gaugeWrap");
     if (gw && !gw.querySelector(".gauge-dial")) {
@@ -2208,11 +2288,15 @@ section.panel[aria-label="海況パネル"] { margin-top: 7px; }
         }
       } else if (reg === "sun") {
         var sv = card.querySelector(".m-value");
-        if (sv && !sv.querySelector(".sea-nw")) {
+        if (sv && !sv.querySelector(".sun-pair")) {
           var svText = (sv.textContent || "").trim();
           var mSun = /^(\d{2}:\d{2})\s*\/\s*(\d{2}:\d{2})$/.exec(svText);
           if (mSun) {
-            sv.innerHTML = '<span class="sea-nw tnum">' + mSun[1] + '</span> / <span class="sea-nw tnum">' + mSun[2] + '</span>';
+            card.classList.add("metric-sun");
+            sv.innerHTML =
+              '<span class="sun-pair tnum"><span>' + mSun[1] +
+              '</span><span class="sun-sep" aria-hidden="true">/</span><span>' + mSun[2] +
+              '</span></span>';
           }
         }
         var sunDetails = card.querySelector(".m-details");
@@ -2249,6 +2333,18 @@ section.panel[aria-label="海況パネル"] { margin-top: 7px; }
         '<div class="m-head"><span class="m-label">平均潮位・偏差</span><span class="reg">Mean Tide</span></div>' +
         '<div class="m-tide-ref-body">' + itemsHtml.join("") + '</div>';
       grid.appendChild(refCard);
+    }
+
+    // 5. Direction arrows (swell / wind / current): replace 3-fold symmetric "▲" glyph with an
+    //    unambiguous directional pointer SVG while keeping renderSea()'s travel-direction rotation intact
+    var condBody = byId("condBody");
+    if (condBody) {
+      var arrows = condBody.querySelectorAll(".dir-arrow");
+      for (var a = 0; a < arrows.length; a++) {
+        if (!arrows[a].querySelector("svg")) {
+          arrows[a].innerHTML = DIR_ARROW_SVG;
+        }
+      }
     }
   }
 
